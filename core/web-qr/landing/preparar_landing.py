@@ -1,4 +1,5 @@
 import argparse
+import hashlib
 import json
 import os
 import re
@@ -96,8 +97,21 @@ def construir(slug, cliente, env):
         "exec_url": exec_url,
         "secret": secreto,
         "form_ids": {"reservas": reservas, "resenas": resenas},
+        "version": version_activos(),
     }
     return publico, faltan
+
+
+def version_activos():
+    h = hashlib.sha256()
+    for nombre in ACTIVOS:
+        origen = AQUI / nombre
+        archivos = sorted(origen.rglob("*")) if origen.is_dir() else [origen]
+        for a in archivos:
+            if a.is_file():
+                h.update(str(a.relative_to(AQUI)).encode("utf-8"))
+                h.update(a.read_bytes())
+    return h.hexdigest()[:10]
 
 
 def copiar_activos(destino):
@@ -112,6 +126,11 @@ def copiar_activos(destino):
             shutil.copytree(origen, destino / nombre)
         else:
             shutil.copyfile(origen, destino / nombre)
+    version = version_activos()
+    html = (destino / "index.html").read_text(encoding="utf-8")
+    for recurso in ("styles.css", "custom.css", "app.js"):
+        html = html.replace(f'"{recurso}"', f'"{recurso}?v={version}"')
+    (destino / "index.html").write_text(html, encoding="utf-8")
 
 
 def escribir(publico, destino, copiar):

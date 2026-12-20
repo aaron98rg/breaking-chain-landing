@@ -437,6 +437,10 @@
       });
   }
 
+  function sufijoVersion() {
+    return config && /^[a-f0-9]{6,16}$/.test(config.version || '') ? '?v=' + config.version : '';
+  }
+
   function cargarCssPlantilla(nombre) {
     return new Promise(function (resolver) {
       var enlace = document.getElementById('css-plantilla');
@@ -444,7 +448,7 @@
       enlace.addEventListener('load', fin);
       enlace.addEventListener('error', fin);
       setTimeout(fin, 1500);
-      enlace.setAttribute('href', 'templates/' + nombre + '/template.css');
+      enlace.setAttribute('href', 'templates/' + nombre + '/template.css' + sufijoVersion());
     });
   }
 
@@ -455,7 +459,7 @@
         var nombre = PLANTILLAS.indexOf(config.template) !== -1 ? config.template : 'generico';
         config.template = nombre;
         aplicarBranding(config.branding);
-        return Promise.all([pedirJson('templates/' + nombre + '/template.json'), nombre]);
+        return Promise.all([pedirJson('templates/' + nombre + '/template.json' + sufijoVersion()), nombre]);
       })
       .then(function (r) {
         plantilla = r[0];
