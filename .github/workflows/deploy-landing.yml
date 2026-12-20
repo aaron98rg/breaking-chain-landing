@@ -10,10 +10,6 @@ on:
       - .github/workflows/deploy-landing.yml
   workflow_dispatch:
     inputs:
-      cliente:
-        description: Slug a construir (vacío para todos)
-        required: false
-        default: ""
       raiz:
         description: Slug que se publica también en la raíz del sitio
         required: false
@@ -40,18 +36,8 @@ jobs:
         env:
           APPS_SCRIPT_WEBAPP_URL: ${{ secrets.APPS_SCRIPT_WEBAPP_URL }}
           LANDING_PUBLIC_KEY: ${{ secrets.LANDING_PUBLIC_KEY }}
-          CLIENTE: ${{ github.event.inputs.cliente }}
           RAIZ: ${{ github.event.inputs.raiz }}
-        run: |
-          raiz="${RAIZ:-breaking-chain}"
-          args="--todos --salida _site"
-          if [ -n "$CLIENTE" ]; then
-            args="$args --cliente $CLIENTE"
-            if [ "$CLIENTE" = "$raiz" ]; then args="$args --raiz $raiz"; fi
-          else
-            args="$args --raiz $raiz"
-          fi
-          python core/web-qr/landing/preparar_landing.py $args
+        run: python core/web-qr/landing/preparar_landing.py --todos --salida _site --raiz "${RAIZ:-breaking-chain}"
       - name: Retirar archivos no publicables
         run: find _site -name preparar_landing.py -delete
       - uses: actions/configure-pages@v5

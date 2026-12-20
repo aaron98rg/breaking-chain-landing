@@ -8,7 +8,8 @@
     duplicado: 'Ya habíamos recibido este envío.',
     invalido: 'Revisa los campos marcados.',
     red: 'No se pudo enviar. Inténtalo de nuevo.',
-    sinConfig: 'La página no está configurada todavía.'
+    sinConfig: 'La página no está configurada todavía.',
+    demo: 'Demo: en tu página, este envío llegaría a tu hoja y a tu email.'
   };
   var TIPOS_PAYLOAD = {
     text: 'INPUT_TEXT',
@@ -416,6 +417,12 @@
       if (invalidos[0] && invalidos[0].focus) invalidos[0].focus();
       return;
     }
+    if (config.demo === true) {
+      estado(form, MENSAJES.demo, 'ok');
+      form.reset();
+      limpiarEstados(form);
+      return;
+    }
     var url = endpoint();
     if (!url) {
       estado(form, MENSAJES.sinConfig, 'error');
@@ -476,7 +483,7 @@
       .catch(function () { mostrarErrorGlobal(MENSAJES.sinConfig); })
       .then(function () {
         document.documentElement.setAttribute('data-listo', '');
-        document.querySelector('meta[name="theme-color"]').setAttribute('content', getComputedStyle(document.documentElement).getPropertyValue('--c-cielo').trim() || '#F1E7DC');
+        if (!(config && config.branding && /^#[0-9a-fA-F]{3,8}$/.test(config.branding.color_fondo || ''))) document.querySelector('meta[name="theme-color"]').setAttribute('content', getComputedStyle(document.documentElement).getPropertyValue('--c-cielo').trim() || '#F1E7DC');
       });
   }
 

@@ -180,6 +180,7 @@ def construir_comercial(salida, env):
             "form_ids": {"reservas": "demo-reservas", "resenas": "demo-resenas"},
             "version": version_activos(),
             "comercial_url": "",
+            "demo": True,
         }
         escribir(demo, destino / "demo" / plantilla, True)
     return []

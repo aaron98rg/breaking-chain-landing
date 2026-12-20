@@ -152,7 +152,55 @@
     demo.setAttribute('src', 'demo/' + nombre + '/');
   }
 
+  function animar() {
+    var quieto = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var nodos = Array.prototype.slice.call(document.querySelectorAll('.revela, .escena'));
+    nodos.forEach(function (n) {
+      var hermanos = Array.prototype.slice.call(n.parentElement.children).filter(function (h) { return h.classList.contains('revela'); });
+      n.style.setProperty('--i', String(Math.max(0, hermanos.indexOf(n))));
+    });
+    if (quieto || !('IntersectionObserver' in window)) {
+      nodos.forEach(function (n) { n.classList.add('visible'); });
+      return;
+    } else {
+      var io = new IntersectionObserver(function (entradas) {
+        entradas.forEach(function (e) {
+          if (!e.isIntersecting) return;
+          e.target.classList.add('visible');
+          io.unobserve(e.target);
+        });
+      }, { threshold: 0.15, rootMargin: '0px 0px -8% 0px' });
+      nodos.forEach(function (n) { io.observe(n); });
+    }
+    var linky = document.getElementById('linky');
+    if (!linky) return;
+    var parpadear = function () {
+      linky.setAttribute('data-parpadeo', '');
+      setTimeout(function () { linky.removeAttribute('data-parpadeo'); }, 160);
+      setTimeout(parpadear, 2800 + Math.random() * 3200);
+    };
+    setTimeout(parpadear, 1800);
+    var pupilas = linky.querySelector('.l-pupilas');
+    var pendiente = false;
+    window.addEventListener('pointermove', function (ev) {
+      if (pendiente || ev.pointerType === 'touch') return;
+      pendiente = true;
+      window.requestAnimationFrame(function () {
+        pendiente = false;
+        var r = linky.getBoundingClientRect();
+        var dx = (ev.clientX - (r.left + r.width / 2)) / window.innerWidth;
+        var dy = (ev.clientY - (r.top + r.height / 2)) / window.innerHeight;
+        pupilas.style.transform = 'translate(' + (Math.max(-1, Math.min(1, dx * 2)) * 5).toFixed(1) + 'px,' + (Math.max(-1, Math.min(1, dy * 2)) * 4).toFixed(1) + 'px)';
+      });
+    }, { passive: true });
+    Array.prototype.forEach.call(document.querySelectorAll('.cta .boton, .barra .boton'), function (b) {
+      b.addEventListener('pointerenter', function () { linky.setAttribute('data-contento', ''); });
+      b.addEventListener('pointerleave', function () { linky.removeAttribute('data-contento'); });
+    });
+  }
+
   function iniciar() {
+    animar();
     var form = document.getElementById('form-contacto');
     form.addEventListener('submit', function (ev) {
       ev.preventDefault();
