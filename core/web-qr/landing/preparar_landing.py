@@ -63,9 +63,11 @@ def construir(slug, cliente, env):
     exec_url = landing.get("exec_url") or variable(env, "APPS_SCRIPT_WEBAPP_URL")
     if not re.match(r"^https://script\.google\.com/macros/s/[\w-]+/exec$", exec_url or ""):
         faltan.append("landing.exec_url o APPS_SCRIPT_WEBAPP_URL")
-    secreto = variable(env, "WEBHOOK_SECRET")
+    secreto = variable(env, "LANDING_PUBLIC_KEY")
     if not secreto:
-        faltan.append("WEBHOOK_SECRET")
+        faltan.append("LANDING_PUBLIC_KEY")
+    elif secreto == variable(env, "WEBHOOK_SECRET"):
+        faltan.append("LANDING_PUBLIC_KEY debe ser distinta de WEBHOOK_SECRET")
 
     reservas = cliente.get("form_reservas_id") or landing.get("form_reservas_id") or variable(env, "FORM_RESERVAS_ID")
     resenas = cliente.get("form_resenas_id") or landing.get("form_resenas_id") or variable(env, "FORM_RESENAS_ID")

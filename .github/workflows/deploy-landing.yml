@@ -38,7 +38,7 @@ jobs:
       - name: Construir sitio
         env:
           APPS_SCRIPT_WEBAPP_URL: ${{ secrets.APPS_SCRIPT_WEBAPP_URL }}
-          WEBHOOK_SECRET: ${{ secrets.WEBHOOK_SECRET }}
+          LANDING_PUBLIC_KEY: ${{ secrets.LANDING_PUBLIC_KEY }}
           CLIENTE: ${{ github.event.inputs.cliente }}
           RAIZ: ${{ github.event.inputs.raiz }}
         run: |
