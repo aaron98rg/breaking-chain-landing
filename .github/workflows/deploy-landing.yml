@@ -5,9 +5,18 @@ on:
     branches: [main]
     paths:
       - core/web-qr/landing/**
-      - clientes/breaking-chain/config.json
+      - clientes/*/config.json
       - .github/workflows/deploy-landing.yml
   workflow_dispatch:
+    inputs:
+      cliente:
+        description: Slug a construir (vacío para todos)
+        required: false
+        default: ""
+      raiz:
+        description: Slug que se publica también en la raíz del sitio
+        required: false
+        default: breaking-chain
 
 permissions:
   contents: read
@@ -26,19 +35,28 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Generar config.json
+      - name: Construir sitio
         env:
           APPS_SCRIPT_WEBAPP_URL: ${{ secrets.APPS_SCRIPT_WEBAPP_URL }}
           WEBHOOK_SECRET: ${{ secrets.WEBHOOK_SECRET }}
-          FORM_RESERVAS_ID: ${{ secrets.FORM_RESERVAS_ID }}
-          FORM_RESENAS_ID: ${{ secrets.FORM_RESENAS_ID }}
-        run: python core/web-qr/landing/preparar_landing.py --slug breaking-chain
+          CLIENTE: ${{ github.event.inputs.cliente }}
+          RAIZ: ${{ github.event.inputs.raiz }}
+        run: |
+          raiz="${RAIZ:-breaking-chain}"
+          args="--todos --salida _site"
+          if [ -n "$CLIENTE" ]; then
+            args="$args --cliente $CLIENTE"
+            if [ "$CLIENTE" = "$raiz" ]; then args="$args --raiz $raiz"; fi
+          else
+            args="$args --raiz $raiz"
+          fi
+          python core/web-qr/landing/preparar_landing.py $args
       - name: Retirar archivos no publicables
-        run: rm -f core/web-qr/landing/preparar_landing.py
+        run: find _site -name preparar_landing.py -delete
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: core/web-qr/landing
+          path: _site
 
   deploy:
     needs: build

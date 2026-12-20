@@ -1,0 +1,109 @@
+{
+  "lema": "¿Qué quieres hacer hoy?",
+  "reservas": {
+    "etiqueta": "Reservas",
+    "boton": "Reservar",
+    "form_name": "Reservas",
+    "campos": [
+      {
+        "name": "Nombre",
+        "label": "Nombre",
+        "type": "text",
+        "required": true,
+        "autocomplete": "name"
+      },
+      {
+        "name": "Email",
+        "label": "Email",
+        "type": "email",
+        "required": true,
+        "autocomplete": "email"
+      },
+      {
+        "name": "Telefono",
+        "label": "Teléfono",
+        "type": "tel",
+        "required": true,
+        "autocomplete": "tel"
+      },
+      {
+        "name": "Fecha",
+        "label": "Fecha",
+        "type": "date",
+        "required": true,
+        "grupo": "cuando",
+        "min_hoy": true
+      },
+      {
+        "name": "Hora",
+        "label": "Hora",
+        "type": "time",
+        "required": true,
+        "grupo": "cuando"
+      },
+      {
+        "name": "Personas",
+        "label": "Personas",
+        "type": "number",
+        "required": true,
+        "min": 1,
+        "max": 20,
+        "value": 2
+      },
+      {
+        "name": "Servicio",
+        "label": "Zona",
+        "type": "select",
+        "opciones_config": "servicios"
+      },
+      {
+        "name": "Notas",
+        "label": "Alergias o notas",
+        "type": "textarea",
+        "rows": 3,
+        "maxlength": 500
+      }
+    ]
+  },
+  "resenas": {
+    "etiqueta": "Reseñas",
+    "boton": "Enviar reseña",
+    "form_name": "Reseñas",
+    "campos": [
+      {
+        "name": "Nombre",
+        "label": "Nombre",
+        "type": "text",
+        "required": true,
+        "autocomplete": "name"
+      },
+      {
+        "name": "Email",
+        "label": "Email",
+        "type": "email",
+        "required": true,
+        "autocomplete": "email"
+      },
+      {
+        "name": "Valoracion",
+        "label": "Valoración",
+        "type": "rating",
+        "required": true
+      },
+      {
+        "name": "Comentario",
+        "label": "Comentario",
+        "type": "textarea",
+        "rows": 4,
+        "maxlength": 1000
+      },
+      {
+        "name": "Privado",
+        "label": "Mensaje privado: solo para el negocio",
+        "type": "checkbox",
+        "payload_label": "Mensaje privado"
+      }
+    ]
+  },
+  "nombre": "restaurante"
+}

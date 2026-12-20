@@ -1,11 +1,18 @@
 import argparse
 import json
 import os
+import re
+import shutil
 import sys
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parents[3]
 AQUI = Path(__file__).resolve().parent
+PLANTILLAS = ("restaurante", "peluqueria", "generico")
+ACTIVOS = ("index.html", "app.js", "styles.css", "custom.css", "templates")
+SLUG = re.compile(r"^[a-z0-9][a-z0-9-]{1,40}$")
+ID_FORM = re.compile(r"^[A-Za-z0-9_-]{3,80}$")
+COLOR = re.compile(r"^#[0-9a-fA-F]{3,8}$")
 
 
 def leer_env(ruta):
@@ -19,44 +26,147 @@ def leer_env(ruta):
     return valores
 
 
-def main():
-    parser = argparse.ArgumentParser()
-    parser.add_argument("--slug", default="breaking-chain")
-    parser.add_argument("--salida", type=Path, default=AQUI / "config.json")
-    args = parser.parse_args()
+def variable(env, nombre):
+    return os.environ.get(nombre) or env.get(nombre) or ""
 
-    ruta = RAIZ / "clientes" / args.slug / "config.json"
+
+def cargar_cliente(slug):
+    ruta = RAIZ / "clientes" / slug / "config.json"
     if not ruta.is_file():
         sys.exit(f"No existe {ruta}")
-    cliente = json.loads(ruta.read_text(encoding="utf-8"))
+    return json.loads(ruta.read_text(encoding="utf-8"))
+
+
+def listar_clientes():
+    base = RAIZ / "clientes"
+    return sorted(
+        p.name for p in base.iterdir()
+        if p.is_dir() and not p.name.startswith("_") and (p / "config.json").is_file()
+    )
+
+
+def construir(slug, cliente, env):
     landing = cliente.get("landing", {})
-
-    env = leer_env(RAIZ / ".env")
-    secreto = os.environ.get("WEBHOOK_SECRET") or env.get("WEBHOOK_SECRET") or "REEMPLAZAR"
-
-    publico = {
-        "nombre": cliente.get("nombre", ""),
-        "exec_url": landing.get("exec_url") or os.environ.get("APPS_SCRIPT_WEBAPP_URL") or env.get("APPS_SCRIPT_WEBAPP_URL") or "REEMPLAZAR",
-        "secret": secreto,
-        "form_ids": {
-            "reservas": os.environ.get("FORM_RESERVAS_ID") or env.get("FORM_RESERVAS_ID") or landing.get("form_reservas_id", ""),
-            "resenas": os.environ.get("FORM_RESENAS_ID") or env.get("FORM_RESENAS_ID") or landing.get("form_resenas_id", ""),
-        },
-    }
     faltan = []
-    if publico["exec_url"] == "REEMPLAZAR":
+
+    tenant_id = cliente.get("tenant_id") or slug
+    if not SLUG.match(tenant_id):
+        faltan.append("tenant_id")
+    nombre = (cliente.get("nombre") or "").strip()
+    if not nombre:
+        faltan.append("nombre")
+    plantilla = cliente.get("template") or ""
+    if plantilla not in PLANTILLAS:
+        faltan.append("template (" + "|".join(PLANTILLAS) + ")")
+
+    exec_url = landing.get("exec_url") or variable(env, "APPS_SCRIPT_WEBAPP_URL")
+    if not re.match(r"^https://script\.google\.com/macros/s/[\w-]+/exec$", exec_url or ""):
         faltan.append("landing.exec_url o APPS_SCRIPT_WEBAPP_URL")
-    if secreto == "REEMPLAZAR":
+    secreto = variable(env, "WEBHOOK_SECRET")
+    if not secreto:
         faltan.append("WEBHOOK_SECRET")
-    for clave in ("reservas", "resenas"):
-        if not publico["form_ids"][clave]:
-            faltan.append(f"landing.form_{clave}_id")
+
+    reservas = cliente.get("form_reservas_id") or landing.get("form_reservas_id") or variable(env, "FORM_RESERVAS_ID")
+    resenas = cliente.get("form_resenas_id") or landing.get("form_resenas_id") or variable(env, "FORM_RESENAS_ID")
+    for etiqueta, valor in (("form_reservas_id", reservas), ("form_resenas_id", resenas)):
+        if not ID_FORM.match(valor or ""):
+            faltan.append(etiqueta)
+    if reservas and reservas == resenas:
+        faltan.append("form_reservas_id y form_resenas_id deben ser distintos")
+
+    qr = (cliente.get("urls", {}).get("landing_qr") or "").strip()
+    if not qr.startswith("https://"):
+        faltan.append("urls.landing_qr")
+
+    branding = {}
+    for clave, valor in (cliente.get("branding") or {}).items():
+        if clave.startswith("color_") and not COLOR.match(str(valor)):
+            faltan.append(f"branding.{clave}")
+        else:
+            branding[clave] = valor
+
+    sector = cliente.get("sector") or {}
+    publico = {
+        "tenant_id": tenant_id,
+        "nombre": nombre,
+        "template": plantilla,
+        "branding": branding,
+        "sector": sector,
+        "whatsapp": cliente.get("urls", {}).get("whatsapp", ""),
+        "exec_url": exec_url,
+        "secret": secreto,
+        "form_ids": {"reservas": reservas, "resenas": resenas},
+    }
+    return publico, faltan
+
+
+def copiar_activos(destino):
+    destino.mkdir(parents=True, exist_ok=True)
+    for nombre in ACTIVOS:
+        origen = AQUI / nombre
+        if not origen.exists():
+            continue
+        if origen.is_dir():
+            if (destino / nombre).exists():
+                shutil.rmtree(destino / nombre)
+            shutil.copytree(origen, destino / nombre)
+        else:
+            shutil.copyfile(origen, destino / nombre)
+
+
+def escribir(publico, destino, copiar):
+    if copiar:
+        copiar_activos(destino)
+    destino.mkdir(parents=True, exist_ok=True)
+    (destino / "config.json").write_text(json.dumps(publico, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--cliente", "--slug", dest="cliente", default=None)
+    parser.add_argument("--todos", action="store_true")
+    parser.add_argument("--raiz", default=None)
+    parser.add_argument("--salida", type=Path, default=None)
+    args = parser.parse_args()
+
+    en_ci = bool(os.environ.get("CI"))
+    env = leer_env(RAIZ / ".env")
+
+    if args.todos:
+        slugs = listar_clientes()
+        if args.cliente:
+            slugs = [s for s in slugs if s == args.cliente]
+        if not slugs:
+            sys.exit("No hay clientes que construir")
+        if not args.salida:
+            sys.exit("--todos requiere --salida")
+        raiz = args.raiz
+        if raiz and raiz not in slugs:
+            sys.exit(f"--raiz {raiz} no está entre los clientes construidos")
+        errores = False
+        for slug in slugs:
+            publico, faltan = construir(slug, cargar_cliente(slug), env)
+            if faltan:
+                errores = True
+                print(f"[{slug}] Faltan: " + ", ".join(faltan), file=sys.stderr)
+                continue
+            escribir(publico, args.salida / slug, True)
+            if slug == raiz:
+                escribir(publico, args.salida, True)
+            print(f"[{slug}] OK")
+        if errores and en_ci:
+            sys.exit(1)
+        return
+
+    slug = args.cliente or "breaking-chain"
+    publico, faltan = construir(slug, cargar_cliente(slug), env)
     if faltan:
         print("Faltan: " + ", ".join(faltan), file=sys.stderr)
-        if os.environ.get("CI"):
+        if en_ci:
             sys.exit(1)
-    args.salida.write_text(json.dumps(publico, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    print(f"Escrito {args.salida}")
+    destino = args.salida or AQUI
+    escribir(publico, destino, destino.resolve() != AQUI.resolve())
+    print(f"Escrito {destino / 'config.json'}")
 
 
 if __name__ == "__main__":

@@ -36,7 +36,7 @@ body {
   padding: 28px 20px 24px;
   background: var(--papel);
   border: 3px solid var(--mocha);
-  border-radius: 28px;
+  border-radius: calc(var(--radio) + 8px);
   box-shadow: 6px 6px 0 var(--rose);
 }
 
@@ -213,3 +213,17 @@ label.casilla input {
   font-size: .85rem;
   font-weight: 600;
 }
+
+select {
+  width: 100%;
+  min-height: 48px;
+  padding: 10px 14px;
+  border: 2px solid var(--mocha);
+  border-radius: 14px;
+  background: #fff;
+  color: var(--tinta);
+  font: 400 1rem var(--fuente-texto);
+}
+
+select:focus-visible { outline: 3px solid var(--rose); outline-offset: 2px; }
+select[aria-invalid="true"] { border-color: var(--error); }
