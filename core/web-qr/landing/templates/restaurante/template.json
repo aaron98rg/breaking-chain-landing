@@ -120,5 +120,6 @@
       }
     ]
   },
-  "nombre": "restaurante"
+  "nombre": "restaurante",
+  "etiqueta": "Reservas y reseñas"
 }

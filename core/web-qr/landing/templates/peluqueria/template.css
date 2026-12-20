@@ -26,41 +26,25 @@
 }
 
 :root {
-  --c-fondo: #F4ECE6;
-  --c-superficie: #FFFDFB;
-  --c-primario: #5A3A3F;
-  --c-acento: #C9877B;
-  --c-tinta: #2A1F22;
-  --c-boton-fondo: var(--c-primario);
-  --c-boton-texto: var(--c-superficie);
+  --c-fondo: #F6F0F0;
+  --c-superficie: #FDFBFB;
+  --c-cielo: #EEE2E3;
+  --c-nube: #FAF4F4;
+  --c-tinta: #2A1F24;
+  --c-acento: #9B4F5E;
+  --c-e1: #E3D1D4;
+  --c-e2: #D6BFC4;
+  --c-e3: #EBDDDF;
+  --c-e4: #CDB4BA;
+  --c-toldo: #9B4F5E;
+  --c-ventana: #C9D2DB;
+  --c-suelo: #C9B2B7;
   --f-titulo: "Fraunces", var(--fb-serif);
   --f-texto: "Manrope", var(--fb-sans);
-  --peso-titulo: 600;
-  --r-tarjeta: 36px 36px 28px 28px;
-  --r-campo: 12px;
-  --borde-ancho: 1px;
-  --borde-campo-ancho: 1px;
-  --sombra-tarjeta: 0 28px 48px -28px rgba(90, 58, 63, 0.38), 0 2px 6px rgba(90, 58, 63, 0.08);
-  --sombra-boton: 0 8px 16px -8px rgba(90, 58, 63, 0.55);
-  --sombra-foco: 0 0 0 2px var(--c-superficie), 0 0 0 4px var(--c-acento);
+  --f-etiqueta: "Manrope", var(--fb-sans);
+  --peso-titulo: 500;
+  --lh-titulo: 1.02;
 }
 
-body { background-image: linear-gradient(180deg, var(--c-fondo) 0%, color-mix(in srgb, var(--c-acento) 18%, var(--c-fondo)) 100%); background-attachment: fixed; }
-
-h1 { font-variation-settings: "opsz" 72; letter-spacing: -0.02em; }
-.lema { font-family: "Fraunces", var(--fb-serif); font-style: italic; font-size: calc(var(--t-lema) * 1.05); }
-
-.insignia {
-  width: 3rem;
-  height: 3.5rem;
-  border-radius: 999px 999px 10px 10px;
-  background: var(--c-primario);
-  color: var(--c-superficie);
-  font-style: italic;
-}
-
-.pestanas { padding: 5px; }
-.pestana { font-family: var(--f-texto); font-weight: 700; letter-spacing: 0.02em; }
-.boton { font-family: var(--f-texto); letter-spacing: 0.02em; }
-.boton:active:not(:disabled) { transform: scale(0.985); box-shadow: 0 2px 6px -4px rgba(90, 58, 63, 0.5); }
-.campo { letter-spacing: 0.01em; }
+h1 { letter-spacing: -0.025em; font-variation-settings: "opsz" 72; }
+.lema { font-family: "Fraunces", var(--fb-serif); font-style: italic; }

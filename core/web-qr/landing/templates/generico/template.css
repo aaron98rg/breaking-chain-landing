@@ -17,175 +17,22 @@
 }
 
 :root {
-  --c-fondo: #F2F2F2;
-  --c-superficie: #F2F2F2;
-  --c-primario: #0F0F0F;
-  --c-acento: #0F0F0F;
-  --c-tinta: #0F0F0F;
-  --c-tinta-suave: #5C5C5C;
-  --c-borde-campo: #8A8A8A;
-  --c-realce: #E6E6E6;
-  --c-estrella: #0F0F0F;
-  --c-boton-fondo: #0F0F0F;
-  --c-boton-texto: #F2F2F2;
-  --c-sobre-primario: #F2F2F2;
-  --c-linea: #CFCFCF;
+  --c-fondo: #F1F3F0;
+  --c-superficie: #FBFCFA;
+  --c-cielo: #E3E9E5;
+  --c-nube: #F4F7F4;
+  --c-tinta: #16211D;
+  --c-acento: #2F6B57;
+  --c-e1: #D3DCD6;
+  --c-e2: #C4D0C8;
+  --c-e3: #DCE4DE;
+  --c-e4: #B9C7BE;
+  --c-toldo: #2F6B57;
+  --c-suelo: #B3C1B8;
   --f-titulo: "Instrument Sans", var(--fb-sans);
   --f-texto: "Instrument Sans", var(--fb-sans);
-  --f-mono: "Geist Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --f-etiqueta: "Geist Mono", ui-monospace, Menlo, Consolas, monospace;
   --peso-titulo: 500;
-  --t-titulo: clamp(2.5rem, 1.9rem + 3.4vw, 3.5rem);
-  --lh-titulo: 0.98;
-  --r-tarjeta: 0;
-  --r-campo: 2px;
-  --r-pestana: 0;
-  --r-boton: 2px;
-  --borde-ancho: 1px;
-  --borde-campo-ancho: 1px;
-  --sombra-tarjeta: none;
-  --sombra-boton: none;
-  --sombra-foco: 0 0 0 2px var(--c-superficie), 0 0 0 4px var(--c-tinta);
-  --pad: clamp(1.25rem, 0.9rem + 1.6vw, 1.75rem);
-  --dur-media: 280ms;
 }
 
-body { padding: 0; background: #0F0F0F; align-items: stretch; }
-
-.tarjeta {
-  max-width: 34rem;
-  padding: 0 0 var(--pad);
-  border: 0;
-  background: var(--c-superficie);
-}
-
-.tarjeta > :not(.cabecera) { margin-left: var(--pad); margin-right: var(--pad); }
-
-.cabecera {
-  display: flex;
-  flex-direction: column-reverse;
-  align-items: stretch;
-  justify-content: flex-end;
-  gap: var(--esp-4);
-  min-height: 15rem;
-  margin: 0 0 var(--esp-5);
-  padding: max(var(--pad), env(safe-area-inset-top)) var(--pad) var(--pad);
-  background: #0F0F0F;
-  color: #F2F2F2;
-}
-
-.cabecera-texto { display: flex; flex-direction: column; gap: var(--esp-4); margin-top: auto; }
-
-.insignia {
-  width: auto;
-  height: auto;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.625rem;
-  align-self: flex-start;
-  background: transparent;
-  border: 0;
-  border-radius: 0;
-  color: #F2F2F2;
-  font-family: var(--f-mono);
-  font-size: 0;
-  font-weight: 400;
-  letter-spacing: 0.04em;
-}
-
-.insignia::before { content: ""; width: 0.5rem; height: 0.5rem; background: #F2F2F2; }
-.insignia::after { content: "Reservas y reseñas"; font-size: 0.75rem; text-transform: uppercase; }
-
-h1 { color: #F2F2F2; letter-spacing: -0.045em; text-wrap: balance; }
-
-.lema {
-  margin: 0;
-  max-width: 24rem;
-  font-size: var(--t-lema);
-  font-weight: 400;
-  letter-spacing: -0.02em;
-  color: #BDBDBD;
-}
-
-.pestanas {
-  padding: 0;
-  background: transparent;
-  border: 0;
-  border-bottom: 1px solid var(--c-linea);
-  border-radius: 0;
-}
-
-.pestanas::before {
-  top: auto;
-  bottom: -1px;
-  left: 0;
-  width: 50%;
-  height: 2px;
-  border-radius: 0;
-  background: var(--c-tinta);
-}
-
-.pestanas[data-activa="1"]::before { transform: translateX(100%); }
-
-.pestana {
-  min-height: 3.25rem;
-  padding: 0;
-  justify-content: flex-start;
-  text-align: left;
-  border-radius: 0;
-  color: var(--c-tinta-suave);
-  font-weight: 500;
-  letter-spacing: -0.02em;
-}
-
-.pestana.activa { color: var(--c-tinta); }
-
-.campo > span:first-child, legend {
-  font-family: var(--f-mono);
-  font-size: 0.75rem;
-  font-weight: 400;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: var(--c-tinta);
-}
-
-.opcional { font-family: var(--f-mono); text-transform: uppercase; letter-spacing: 0.04em; color: var(--c-tinta-suave); }
-
-input[type="text"], input[type="email"], input[type="tel"], input[type="date"], input[type="time"], input[type="number"], select, textarea {
-  background-color: #FAFAFA;
-  letter-spacing: -0.01em;
-}
-
-input:hover, select:hover, textarea:hover { border-color: var(--c-tinta); }
-input:focus-visible, select:focus-visible, textarea:focus-visible { border-color: var(--c-tinta); }
-
-.campo[data-estado="ok"] input, .campo[data-estado="ok"] select, .campo[data-estado="ok"] textarea { border-color: var(--c-tinta); }
-
-.campo[data-estado="ok"] .caja:not(.sin-marca)::after { border-color: var(--c-tinta); }
-
-.estrellas label { -webkit-text-stroke: 1.5px var(--c-tinta); }
-.estrellas input:checked ~ label { color: var(--c-tinta); }
-@media (hover: hover) { .estrellas label:hover, .estrellas label:hover ~ label { color: var(--c-tinta); } }
-
-.valoracion-texto { font-family: var(--f-mono); font-weight: 400; font-size: 0.875rem; }
-
-.privado { border-style: solid; border-color: var(--c-linea); background: transparent; }
-.privado:has(input:checked) { background: var(--c-realce); border-color: var(--c-tinta); }
-.privado input { border-radius: 2px; border-color: var(--c-tinta); }
-.privado input:checked { background: var(--c-tinta); }
-.privado-texto strong { font-weight: 500; letter-spacing: -0.01em; }
-
-.boton {
-  justify-content: space-between;
-  min-height: 3.5rem;
-  padding: 0 var(--esp-4) 0 var(--esp-5);
-  letter-spacing: -0.02em;
-}
-
-.boton::after { content: "\2197"; font-family: var(--f-texto); font-weight: 400; font-size: 1.25em; transition: transform var(--dur-media) var(--ease); }
-.boton:hover:not(:disabled)::after { transform: translate(2px, -2px); }
-.boton[aria-busy="true"]::after { content: none; }
-.boton[aria-busy="true"] { justify-content: center; }
-.boton:active:not(:disabled) { transform: scale(0.985); box-shadow: none; }
-
-.estado { justify-content: flex-start; font-family: var(--f-mono); font-size: 0.8125rem; font-weight: 400; letter-spacing: 0.02em; text-align: left; }
-.estado.ok { color: var(--c-ok); }
+.campo, .insignia { letter-spacing: 0.04em; }

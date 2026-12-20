@@ -237,7 +237,7 @@
   function renderizar() {
     document.getElementById('negocio').textContent = config.nombre || '';
     document.getElementById('lema').textContent = plantilla.lema || '';
-    document.getElementById('insignia').textContent = String(config.nombre || '?').trim().charAt(0);
+    document.getElementById('insignia').textContent = plantilla.etiqueta || 'Reservas y reseñas';
     if (config.nombre) {
       document.title = config.nombre;
       var og = document.querySelector('meta[property="og:title"]');
