@@ -23,11 +23,11 @@
     checkbox: 'CHECKBOX'
   };
   var VARIABLES = {
-    color_fondo: '--nude',
-    color_primario: '--mocha',
-    color_acento: '--rose',
-    color_tinta: '--tinta',
-    color_papel: '--papel'
+    color_fondo: '--c-fondo',
+    color_primario: '--c-primario',
+    color_acento: '--c-acento',
+    color_tinta: '--c-tinta',
+    color_papel: '--c-superficie'
   };
 
   var config = null;
@@ -71,10 +71,10 @@
       var v = branding && branding[k];
       if (typeof v === 'string' && /^#[0-9a-fA-F]{3,8}$/.test(v)) raiz.style.setProperty(VARIABLES[k], v);
     });
-    var fuentes = { fuente_titulo: '--fuente-titulo', fuente_texto: '--fuente-texto' };
+    var fuentes = { fuente_titulo: '--f-titulo', fuente_texto: '--f-texto' };
     Object.keys(fuentes).forEach(function (k) {
       var v = branding && branding[k];
-      if (typeof v === 'string' && /^[A-Za-z0-9 ,'-]{1,80}$/.test(v)) raiz.style.setProperty(fuentes[k], v);
+      if (typeof v === 'string' && /^[A-Za-z0-9 -]{1,60}$/.test(v)) raiz.style.setProperty(fuentes[k], '"' + v + '", var(--fb-sans)');
     });
     if (branding && /^#[0-9a-fA-F]{3,8}$/.test(branding.color_fondo || '')) {
       var meta = document.querySelector('meta[name="theme-color"]');
@@ -112,26 +112,47 @@
     return Array.isArray(campo.opciones) ? campo.opciones.map(String) : [];
   }
 
+  function envolver(campo, control, extra) {
+    var etiqueta = el('label', { clase: 'campo' + (campo.type === 'select' ? ' es-select' : '') });
+    var texto = el('span', { texto: campo.label });
+    if (campo.required !== true) texto.appendChild(el('span', { clase: 'opcional', texto: 'opcional' }));
+    etiqueta.appendChild(texto);
+    etiqueta.appendChild(el('div', { clase: 'caja' + (extra || '') }, [control]));
+    return etiqueta;
+  }
+
   function crearControl(campo, tipoForm) {
-    var etiqueta;
     var t = campo.type;
     if (t === 'rating') {
-      var grupo = el('fieldset', { clase: 'valoracion' }, [el('legend', { texto: campo.label })]);
+      var grupo = el('fieldset', { clase: 'valoracion campo' }, [el('legend', { texto: campo.label })]);
+      var fila = el('div', { clase: 'estrellas-fila' });
       var estrellas = el('div', { clase: 'estrellas' });
+      var salida = el('output', { clase: 'valoracion-texto', 'aria-live': 'polite', texto: '– / 5' });
       [5, 4, 3, 2, 1].forEach(function (n) {
         var id = tipoForm + '-v' + n;
-        estrellas.appendChild(el('input', { type: 'radio', id: id, name: campo.name, value: n, required: campo.required === true }));
-        estrellas.appendChild(el('label', { for: id, title: n, texto: '★' }));
+        var radio = el('input', { type: 'radio', id: id, name: campo.name, value: n, required: campo.required === true });
+        radio.addEventListener('change', function () {
+          salida.textContent = n + ' / 5';
+          salida.setAttribute('data-valor', String(n));
+          errorCampo(radio.form, estrellas, '');
+        });
+        estrellas.appendChild(radio);
+        estrellas.appendChild(el('label', { for: id, title: n + ' de 5', 'aria-label': n + ' de 5', texto: '★' }));
       });
-      grupo.appendChild(estrellas);
+      fila.appendChild(estrellas);
+      fila.appendChild(salida);
+      grupo.appendChild(fila);
       return grupo;
     }
     if (t === 'checkbox') {
-      return el('label', { clase: 'casilla' }, [el('input', { type: 'checkbox', name: campo.name, value: 'Si' }), el('span', { texto: campo.label })]);
+      var caja = el('input', { type: 'checkbox', name: campo.name, value: 'Si' });
+      var bloque = el('span', { clase: 'privado-texto' }, [el('strong', { texto: campo.label })]);
+      if (campo.ayuda) bloque.appendChild(el('small', { texto: campo.ayuda }));
+      return el('label', { clase: 'privado' }, [caja, bloque]);
     }
     var control;
     if (t === 'textarea') {
-      control = el('textarea', { name: campo.name, rows: campo.rows || 3, maxlength: campo.maxlength });
+      control = el('textarea', { name: campo.name, rows: campo.rows || 3, maxlength: campo.maxlength, placeholder: campo.placeholder, autocapitalize: 'sentences' });
     } else if (t === 'select') {
       var opciones = opcionesDe(campo);
       if (!opciones.length) return null;
@@ -142,6 +163,9 @@
         type: t,
         name: campo.name,
         autocomplete: campo.autocomplete,
+        autocapitalize: campo.autocapitalize || (t === 'text' ? 'sentences' : 'off'),
+        enterkeyhint: campo.enterkeyhint,
+        placeholder: campo.placeholder,
         inputmode: t === 'email' ? 'email' : t === 'tel' ? 'tel' : t === 'number' ? 'numeric' : null,
         min: campo.min,
         max: campo.max,
@@ -154,7 +178,11 @@
       var h = new Date();
       control.min = h.getFullYear() + '-' + String(h.getMonth() + 1).padStart(2, '0') + '-' + String(h.getDate()).padStart(2, '0');
     }
-    return el('label', { texto: campo.label }, [control]);
+    control.addEventListener('blur', function () { validarCampo(control.form, control, true); });
+    control.addEventListener('input', function () {
+      if (control.getAttribute('aria-invalid') === 'true') validarCampo(control.form, control, false);
+    });
+    return envolver(campo, control, t === 'date' || t === 'time' || t === 'select' ? ' sin-marca' : '');
   }
 
   function crearFormulario(tipo, def) {
@@ -164,9 +192,11 @@
     ]));
     var fila = null;
     var filaGrupo = '';
+    var indice = 0;
     def.campos.forEach(function (campo) {
       var nodo = crearControl(campo, tipo);
       if (!nodo) return;
+      nodo.style.setProperty('--i', String(Math.min(indice++, 8)));
       if (campo.grupo) {
         if (!fila || filaGrupo !== campo.grupo) {
           fila = el('div', { clase: 'fila' });
@@ -194,6 +224,8 @@
       var activa = t.dataset.panel === nombre;
       t.classList.toggle('activa', activa);
       t.setAttribute('aria-selected', activa ? 'true' : 'false');
+      t.setAttribute('tabindex', activa ? '0' : '-1');
+      if (activa) document.getElementById('pestanas').setAttribute('data-activa', t.dataset.panel === 'resenas' ? '1' : '0');
     });
     Array.prototype.forEach.call(document.querySelectorAll('.panel'), function (p) {
       var activo = p.id === 'panel-' + nombre;
@@ -205,6 +237,7 @@
   function renderizar() {
     document.getElementById('negocio').textContent = config.nombre || '';
     document.getElementById('lema').textContent = plantilla.lema || '';
+    document.getElementById('insignia').textContent = String(config.nombre || '?').trim().charAt(0);
     if (config.nombre) {
       document.title = config.nombre;
       var og = document.querySelector('meta[property="og:title"]');
@@ -236,7 +269,14 @@
     });
     Array.prototype.forEach.call(document.querySelectorAll('.pestana'), function (t) {
       t.addEventListener('click', function () { activarPestana(t.dataset.panel); });
+      t.addEventListener('keydown', function (ev) {
+        if (ev.key !== 'ArrowLeft' && ev.key !== 'ArrowRight') return;
+        var otra = document.querySelector('.pestana:not([data-panel="' + t.dataset.panel + '"])');
+        activarPestana(otra.dataset.panel);
+        otra.focus();
+      });
     });
+    activarPestana('reservas');
     var hash = window.location.hash.replace('#', '');
     if (hash === 'resenas' || hash === 'reservas') activarPestana(hash);
   }
@@ -301,16 +341,29 @@
     return valores;
   }
 
+  function evaluarCampo(e) {
+    var valor = String(e.value || '').trim();
+    var vacio = e.required && !valor;
+    var malo = !!valor && typeof e.checkValidity === 'function' && !e.checkValidity();
+    return { vacio: vacio, malo: malo, valor: valor };
+  }
+
+  function validarCampo(form, e, mostrarVacio) {
+    if (!form || !e.name || e.name === 'Web') return true;
+    var r = evaluarCampo(e);
+    var invalido = (r.vacio && mostrarVacio) || r.malo;
+    e.setAttribute('aria-invalid', invalido ? 'true' : 'false');
+    errorCampo(form, e, invalido ? (r.vacio ? 'Campo obligatorio' : 'Formato no válido') : '');
+    var envoltorio = e.closest('.campo');
+    if (envoltorio) envoltorio.setAttribute('data-estado', invalido ? 'error' : r.valor ? 'ok' : '');
+    return !(r.vacio || r.malo);
+  }
+
   function validar(form, tipo, valores) {
     var invalidos = [];
     Array.prototype.forEach.call(form.elements, function (e) {
       if (!e.name || e.type === 'submit' || e.type === 'radio' || e.type === 'checkbox' || e.name === 'Web') return;
-      var vacio = e.required && !valores[e.name];
-      var malo = valores[e.name] && typeof e.checkValidity === 'function' && !e.checkValidity();
-      var invalido = vacio || malo;
-      e.setAttribute('aria-invalid', invalido ? 'true' : 'false');
-      errorCampo(form, e, vacio ? 'Campo obligatorio' : malo ? 'Formato no válido' : '');
-      if (invalido) invalidos.push(e);
+      if (!validarCampo(form, e, true)) invalidos.push(e);
     });
     var estrellas = form.querySelector('.estrellas');
     if (estrellas) {
@@ -327,6 +380,17 @@
     var p = form.querySelector('.estado');
     p.textContent = texto;
     p.className = 'estado' + (clase ? ' ' + clase : '');
+    form.setAttribute('data-estado', clase || '');
+  }
+
+  function limpiarEstados(form) {
+    Array.prototype.forEach.call(form.querySelectorAll('.campo'), function (c) { c.removeAttribute('data-estado'); });
+    Array.prototype.forEach.call(form.querySelectorAll('.error-campo'), function (n) { n.remove(); });
+    var salida = form.querySelector('.valoracion-texto');
+    if (salida) {
+      salida.textContent = '– / 5';
+      salida.removeAttribute('data-valor');
+    }
   }
 
   function enviar(form) {
@@ -336,6 +400,7 @@
     if (valores.Web) {
       estado(form, MENSAJES.ok, 'ok');
       form.reset();
+      limpiarEstados(form);
       return;
     }
     var invalidos = validar(form, tipo, valores);
@@ -350,6 +415,7 @@
       return;
     }
     boton.disabled = true;
+    boton.setAttribute('aria-busy', 'true');
     estado(form, 'Enviando…', '');
     fetch(url, {
       method: 'POST',
@@ -361,10 +427,25 @@
         if (!res || !res.ok || res.ignorado) throw new Error('rechazado');
         estado(form, res.duplicado ? MENSAJES.duplicado : MENSAJES.ok, 'ok');
         form.reset();
+        limpiarEstados(form);
         ids[tipo] = nuevoId();
       })
       .catch(function () { estado(form, MENSAJES.red, 'error'); })
-      .then(function () { boton.disabled = false; });
+      .then(function () {
+        boton.disabled = false;
+        boton.removeAttribute('aria-busy');
+      });
+  }
+
+  function cargarCssPlantilla(nombre) {
+    return new Promise(function (resolver) {
+      var enlace = document.getElementById('css-plantilla');
+      var fin = function () { resolver(); };
+      enlace.addEventListener('load', fin);
+      enlace.addEventListener('error', fin);
+      setTimeout(fin, 1500);
+      enlace.setAttribute('href', 'templates/' + nombre + '/template.css');
+    });
   }
 
   function iniciar() {
@@ -378,10 +459,11 @@
       })
       .then(function (r) {
         plantilla = r[0];
-        document.getElementById('css-plantilla').setAttribute('href', 'templates/' + r[1] + '/template.css');
         renderizar();
+        return cargarCssPlantilla(r[1]);
       })
-      .catch(function () { mostrarErrorGlobal(MENSAJES.sinConfig); });
+      .catch(function () { mostrarErrorGlobal(MENSAJES.sinConfig); })
+      .then(function () { document.documentElement.setAttribute('data-listo', ''); });
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciar);

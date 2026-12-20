@@ -10,21 +10,28 @@
         "label": "Nombre",
         "type": "text",
         "required": true,
-        "autocomplete": "name"
+        "autocomplete": "name",
+        "autocapitalize": "words",
+        "enterkeyhint": "next",
+        "placeholder": "Tu nombre"
       },
       {
         "name": "Email",
         "label": "Email",
         "type": "email",
         "required": true,
-        "autocomplete": "email"
+        "autocomplete": "email",
+        "enterkeyhint": "next",
+        "placeholder": "nombre@correo.com"
       },
       {
         "name": "Telefono",
         "label": "Teléfono",
         "type": "tel",
         "required": true,
-        "autocomplete": "tel"
+        "autocomplete": "tel",
+        "enterkeyhint": "next",
+        "placeholder": "600 000 000"
       },
       {
         "name": "Fecha",
@@ -59,7 +66,8 @@
         "label": "Algo que debamos saber",
         "type": "textarea",
         "rows": 3,
-        "maxlength": 500
+        "maxlength": 500,
+        "placeholder": "Opcional"
       }
     ]
   },
@@ -73,14 +81,19 @@
         "label": "Nombre",
         "type": "text",
         "required": true,
-        "autocomplete": "name"
+        "autocomplete": "name",
+        "autocapitalize": "words",
+        "enterkeyhint": "next",
+        "placeholder": "Tu nombre"
       },
       {
         "name": "Email",
         "label": "Email",
         "type": "email",
         "required": true,
-        "autocomplete": "email"
+        "autocomplete": "email",
+        "enterkeyhint": "next",
+        "placeholder": "nombre@correo.com"
       },
       {
         "name": "Valoracion",
@@ -93,13 +106,15 @@
         "label": "Comentario",
         "type": "textarea",
         "rows": 4,
-        "maxlength": 1000
+        "maxlength": 1000,
+        "placeholder": "Cuéntanos qué tal fue"
       },
       {
         "name": "Privado",
-        "label": "Mensaje privado: solo para el negocio",
+        "label": "Mensaje privado",
         "type": "checkbox",
-        "payload_label": "Mensaje privado"
+        "payload_label": "Mensaje privado",
+        "ayuda": "Solo lo lee el negocio. No se publica."
       }
     ]
   },

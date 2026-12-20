@@ -1,1 +1,46 @@
-:root { --radio: 16px; }
+@font-face {
+  font-family: "Bricolage Grotesque";
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("fonts/bricolage-grotesque.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "Figtree";
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("fonts/figtree.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+:root {
+  --c-fondo: #EEF0EA;
+  --c-superficie: #FFFFFF;
+  --c-primario: #1F3D36;
+  --c-acento: #E3B04B;
+  --c-tinta: #17211E;
+  --c-boton-fondo: var(--c-primario);
+  --c-boton-texto: var(--c-superficie);
+  --f-titulo: "Bricolage Grotesque", var(--fb-sans);
+  --f-texto: "Figtree", var(--fb-sans);
+  --peso-titulo: 700;
+  --r-tarjeta: 20px;
+  --r-campo: 10px;
+  --r-pestana: 14px;
+  --r-boton: 14px;
+  --borde-ancho: 2px;
+  --borde-campo-ancho: 2px;
+  --sombra-tarjeta: 0 1px 0 rgba(23, 33, 30, 0.06), 0 18px 36px -20px rgba(23, 33, 30, 0.32);
+  --sombra-boton: 0 4px 0 var(--c-acento);
+  --sombra-foco: 0 0 0 2px var(--c-superficie), 0 0 0 5px var(--c-primario);
+}
+
+h1 { letter-spacing: -0.03em; }
+.insignia { border-radius: 14px; background: var(--c-acento); }
+.pestanas { padding: 4px; }
+.pestanas::before { border-radius: 10px; }
+.pestana { border-radius: 10px; }
+.boton:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 1px 0 var(--c-acento); }
