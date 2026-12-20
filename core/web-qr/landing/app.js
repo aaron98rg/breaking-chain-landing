@@ -11,11 +11,32 @@
   };
 
   var config = null;
+  var PREFIJO = /[?&]test=1(&|$)/.test(window.location.search) ? 'test-' : '';
   var ids = { reservas: nuevoId(), resenas: nuevoId() };
 
   function nuevoId() {
-    if (window.crypto && typeof window.crypto.randomUUID === 'function') return window.crypto.randomUUID();
-    return 'id-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10);
+    var base;
+    if (window.crypto && typeof window.crypto.randomUUID === 'function') base = window.crypto.randomUUID();
+    else base = 'id-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10);
+    return PREFIJO + base;
+  }
+
+  function errorCampo(form, ref, texto) {
+    var id = 'err-' + form.dataset.tipo + '-' + (ref.name || 'valoracion');
+    var span = document.getElementById(id);
+    if (!texto) {
+      if (span) span.remove();
+      if (ref.removeAttribute) ref.removeAttribute('aria-describedby');
+      return;
+    }
+    if (!span) {
+      span = document.createElement('span');
+      span.id = id;
+      span.className = 'error-campo';
+      ref.insertAdjacentElement('afterend', span);
+    }
+    span.textContent = texto;
+    ref.setAttribute('aria-describedby', id);
   }
 
   function esMarcador(valor) {
@@ -111,11 +132,15 @@
       var malo = valores[el.name] && typeof el.checkValidity === 'function' && !el.checkValidity();
       var invalido = vacio || malo;
       el.setAttribute('aria-invalid', invalido ? 'true' : 'false');
+      errorCampo(form, el, vacio ? 'Campo obligatorio' : malo ? 'Formato no válido' : '');
       if (invalido) invalidos.push(el);
     });
     if (tipo === 'resenas') {
       var v = Number(valores.Valoracion);
-      if (!(v >= 1 && v <= 5)) invalidos.push(form.querySelector('.estrellas'));
+      var estrellas = form.querySelector('.estrellas');
+      var sinValor = !(v >= 1 && v <= 5);
+      errorCampo(form, estrellas, sinValor ? 'Elige una valoración' : '');
+      if (sinValor) invalidos.push(estrellas);
     }
     return invalidos;
   }
@@ -130,6 +155,11 @@
     var tipo = form.dataset.tipo;
     var boton = form.querySelector('button[type="submit"]');
     var valores = leerValores(form);
+    if (valores.Web) {
+      estado(form, MENSAJES.ok, 'ok');
+      form.reset();
+      return;
+    }
     var invalidos = validar(form, tipo, valores);
     if (invalidos.length) {
       estado(form, MENSAJES.invalido, 'error');

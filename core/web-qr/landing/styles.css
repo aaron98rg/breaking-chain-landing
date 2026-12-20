@@ -197,3 +197,19 @@ label.casilla input {
   flex: none;
   accent-color: var(--mocha);
 }
+
+.trampa {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+.error-campo {
+  display: block;
+  margin-top: 4px;
+  color: var(--error);
+  font-size: .85rem;
+  font-weight: 600;
+}
