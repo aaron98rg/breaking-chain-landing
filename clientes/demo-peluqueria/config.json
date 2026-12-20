@@ -1,0 +1,25 @@
+{
+  "slug": "demo-peluqueria",
+  "tenant_id": "demo-peluqueria",
+  "nombre": "Peluquería Demo",
+  "template": "peluqueria",
+  "branding": {},
+  "sector": {
+    "servicios": [
+      "Corte",
+      "Color",
+      "Peinado",
+      "Barba"
+    ]
+  },
+  "urls": {
+    "landing_qr": "https://aaron98rg.github.io/breaking-chain-landing/demo-peluqueria/",
+    "google_maps_review": "",
+    "whatsapp": ""
+  },
+  "landing": {
+    "exec_url": "",
+    "form_reservas_id": "demo-peluqueria-reservas",
+    "form_resenas_id": "demo-peluqueria-resenas"
+  }
+}
