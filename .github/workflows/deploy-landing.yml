@@ -1,0 +1,51 @@
+name: Deploy landing
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - core/web-qr/landing/**
+      - clientes/breaking-chain/config.json
+      - .github/workflows/deploy-landing.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Generar config.json
+        env:
+          APPS_SCRIPT_WEBAPP_URL: ${{ secrets.APPS_SCRIPT_WEBAPP_URL }}
+          WEBHOOK_SECRET: ${{ secrets.WEBHOOK_SECRET }}
+          FORM_RESERVAS_ID: ${{ secrets.FORM_RESERVAS_ID }}
+          FORM_RESENAS_ID: ${{ secrets.FORM_RESENAS_ID }}
+        run: python core/web-qr/landing/preparar_landing.py --slug breaking-chain
+      - name: Retirar archivos no publicables
+        run: rm -f core/web-qr/landing/preparar_landing.py
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: core/web-qr/landing
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

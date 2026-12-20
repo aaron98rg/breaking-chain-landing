@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#F5E6D3">
+  <title>Breaking Chain</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Plus+Jakarta+Sans:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="custom.css">
+</head>
+<body>
+  <main class="tarjeta">
+    <h1 id="negocio">Breaking Chain</h1>
+    <p class="lema">¿Qué quieres hacer hoy?</p>
+
+    <div class="pestanas" role="tablist">
+      <button type="button" class="pestana activa" role="tab" id="tab-reservas" aria-controls="panel-reservas" aria-selected="true" data-panel="reservas">Reservas</button>
+      <button type="button" class="pestana" role="tab" id="tab-resenas" aria-controls="panel-resenas" aria-selected="false" data-panel="resenas">Reseñas</button>
+    </div>
+
+    <section id="panel-reservas" class="panel activo" role="tabpanel" aria-labelledby="tab-reservas">
+      <form id="form-reservas" data-tipo="reservas" novalidate>
+        <label>Nombre
+          <input type="text" name="Nombre" autocomplete="name" required>
+        </label>
+        <label>Email
+          <input type="email" name="Email" autocomplete="email" inputmode="email" required>
+        </label>
+        <label>Teléfono
+          <input type="tel" name="Telefono" autocomplete="tel" inputmode="tel" required>
+        </label>
+        <div class="fila">
+          <label>Fecha
+            <input type="date" name="Fecha" required>
+          </label>
+          <label>Hora
+            <input type="time" name="Hora" required>
+          </label>
+        </div>
+        <label>Personas
+          <input type="number" name="Personas" min="1" max="20" step="1" inputmode="numeric" value="2" required>
+        </label>
+        <button type="submit" class="boton primario">Reservar</button>
+        <p class="estado" role="status" aria-live="polite"></p>
+      </form>
+    </section>
+
+    <section id="panel-resenas" class="panel" role="tabpanel" aria-labelledby="tab-resenas" hidden>
+      <form id="form-resenas" data-tipo="resenas" novalidate>
+        <label>Nombre
+          <input type="text" name="Nombre" autocomplete="name" required>
+        </label>
+        <label>Email
+          <input type="email" name="Email" autocomplete="email" inputmode="email" required>
+        </label>
+        <fieldset class="valoracion">
+          <legend>Valoración</legend>
+          <div class="estrellas">
+            <input type="radio" id="v5" name="Valoracion" value="5" required><label for="v5" title="5">★</label>
+            <input type="radio" id="v4" name="Valoracion" value="4"><label for="v4" title="4">★</label>
+            <input type="radio" id="v3" name="Valoracion" value="3"><label for="v3" title="3">★</label>
+            <input type="radio" id="v2" name="Valoracion" value="2"><label for="v2" title="2">★</label>
+            <input type="radio" id="v1" name="Valoracion" value="1"><label for="v1" title="1">★</label>
+          </div>
+        </fieldset>
+        <label>Comentario
+          <textarea name="Comentario" rows="4" maxlength="1000"></textarea>
+        </label>
+        <label class="casilla">
+          <input type="checkbox" name="Privado" value="Si">
+          <span>Mensaje privado: solo para el negocio</span>
+        </label>
+        <button type="submit" class="boton primario">Enviar reseña</button>
+        <p class="estado" role="status" aria-live="polite"></p>
+      </form>
+    </section>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>

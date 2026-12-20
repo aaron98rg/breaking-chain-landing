@@ -1,0 +1,28 @@
+{
+  "slug": "breaking-chain",
+  "nombre": "Breaking Chain",
+  "plan": "legacy",
+  "precio_mensual_eur": 59,
+  "urls": {
+    "landing_qr": "https://tu-dominio.es/c/breaking-chain",
+    "tally_reservas": "",
+    "tally_resenas": "",
+    "google_maps_review": "",
+    "whatsapp": ""
+  },
+  "limites_ia": {
+    "videos_mes": 4,
+    "max_reintentos_por_video": 2,
+    "presupuesto_max_mensual_usd": 15
+  },
+  "drive": {
+    "folder_entrada_id": "",
+    "folder_revision_id": "",
+    "folder_aprobados_id": ""
+  },
+  "landing": {
+    "exec_url": "",
+    "form_reservas_id": "breaking-chain-reservas",
+    "form_resenas_id": "breaking-chain-resenas"
+  }
+}
