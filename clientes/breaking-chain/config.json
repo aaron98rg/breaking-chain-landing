@@ -3,14 +3,7 @@
   "tenant_id": "breaking-chain",
   "nombre": "Breaking Chain",
   "template": "restaurante",
-  "branding": {
-    "color_fondo": "#F5E6D3",
-    "color_primario": "#8C6D62",
-    "color_acento": "#D8A39D",
-    "color_tinta": "#3b2a25",
-    "fuente_titulo": "Fredoka",
-    "fuente_texto": "Plus Jakarta Sans"
-  },
+  "branding": {},
   "sector": {
     "servicios": [
       "Mesa",
