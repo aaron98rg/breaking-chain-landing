@@ -167,6 +167,7 @@
         enterkeyhint: campo.enterkeyhint,
         placeholder: campo.placeholder,
         inputmode: t === 'email' ? 'email' : t === 'tel' ? 'tel' : t === 'number' ? 'numeric' : null,
+        spellcheck: t === 'email' ? 'false' : null,
         min: campo.min,
         max: campo.max,
         step: t === 'number' ? 1 : null,
@@ -469,7 +470,10 @@
         return cargarCssPlantilla(r[1]);
       })
       .catch(function () { mostrarErrorGlobal(MENSAJES.sinConfig); })
-      .then(function () { document.documentElement.setAttribute('data-listo', ''); });
+      .then(function () {
+        document.documentElement.setAttribute('data-listo', '');
+        document.querySelector('meta[name="theme-color"]').setAttribute('content', getComputedStyle(document.documentElement).getPropertyValue('--c-cielo').trim() || '#F1E7DC');
+      });
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciar);

@@ -226,7 +226,8 @@ h1 {
 .calle .poste { fill: var(--c-acento); }
 .calle .farola rect { fill: var(--c-tinta); opacity: 0.7; }
 .calle .luz-f { fill: var(--c-luz); }
-.calle .luz { fill: var(--c-luz); opacity: 0; animation: enciende var(--dur-lenta) var(--ease) forwards; animation-delay: calc(500ms + var(--d, 0) * 120ms); }
+.calle .luz { fill: var(--c-luz); opacity: 0; animation: enciende var(--dur-lenta) var(--ease) calc(500ms + var(--d, 0) * 120ms) forwards, respira 5s ease-in-out calc(2s + var(--d, 0) * 700ms) infinite alternate; }
+.calle .luz-f { animation: respira 2.6s ease-in-out infinite alternate; }
 
 .pestanas {
   position: relative;
@@ -272,7 +273,7 @@ h1 {
 #paneles[data-dir="izq"] .panel:not([hidden]) { animation-name: entrar-izq; }
 
 .cabecera-texto > * { animation: entrar var(--dur-lenta) var(--ease) backwards; }
-.cabecera-texto > :nth-child(2) { animation-delay: 70ms; }
+.cabecera-texto > :nth-child(2) { animation: titular 620ms var(--ease) 70ms backwards; }
 .cabecera-texto > :nth-child(3) { animation-delay: 140ms; }
 .pestanas { animation: entrar var(--dur-lenta) var(--ease) 200ms backwards; }
 form > .boton { animation: entrar var(--dur-lenta) var(--ease) 400ms backwards; }
@@ -597,6 +598,26 @@ legend { display: block; width: 100%; padding: 0; margin-bottom: 0.375rem; }
 @keyframes deriva {
   from { transform: translateX(-14px); }
   to { transform: translateX(34px); }
+}
+
+@keyframes titular {
+  from { clip-path: inset(0 0 100% 0); transform: translateY(0.35em); }
+  to { clip-path: inset(0 0 -20% 0); transform: translateY(0); }
+}
+
+@keyframes respira {
+  from { opacity: 0.95; }
+  to { opacity: 0.55; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .campo, form > .privado, form > .boton {
+      animation: entrar linear backwards;
+      animation-timeline: view();
+      animation-range: entry 0% entry 70%;
+    }
+  }
 }
 
 @keyframes giro { to { transform: rotate(360deg); } }
