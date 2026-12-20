@@ -14,6 +14,11 @@ ACTIVOS = ("index.html", "app.js", "styles.css", "custom.css", "templates")
 SLUG = re.compile(r"^[a-z0-9][a-z0-9-]{1,40}$")
 ID_FORM = re.compile(r"^[A-Za-z0-9_-]{3,80}$")
 COLOR = re.compile(r"^#[0-9a-fA-F]{3,8}$")
+EXEC = re.compile(r"^https://script\.google\.com/macros/s/[\w-]+/exec$")
+COMERCIAL = AQUI.parent / "commercial"
+SLUG_COMERCIAL = "automatik"
+FORM_CONTACTO_ID = "automatik-contacto"
+DEMOS = {"restaurante": ["Mesa", "Barra", "Terraza"], "peluqueria": ["Corte", "Color", "Peinado"], "generico": []}
 
 
 def leer_env(ruta):
@@ -61,7 +66,7 @@ def construir(slug, cliente, env):
         faltan.append("template (" + "|".join(PLANTILLAS) + ")")
 
     exec_url = landing.get("exec_url") or variable(env, "APPS_SCRIPT_WEBAPP_URL")
-    if not re.match(r"^https://script\.google\.com/macros/s/[\w-]+/exec$", exec_url or ""):
+    if not EXEC.match(exec_url or ""):
         faltan.append("landing.exec_url o APPS_SCRIPT_WEBAPP_URL")
     secreto = variable(env, "LANDING_PUBLIC_KEY")
     if not secreto:
@@ -100,6 +105,7 @@ def construir(slug, cliente, env):
         "secret": secreto,
         "form_ids": {"reservas": reservas, "resenas": resenas},
         "version": version_activos(),
+        "comercial_url": f"../{SLUG_COMERCIAL}/",
     }
     return publico, faltan
 
@@ -135,6 +141,50 @@ def copiar_activos(destino):
     (destino / "index.html").write_text(html, encoding="utf-8")
 
 
+def huella(carpeta):
+    h = hashlib.sha256()
+    for a in sorted(carpeta.rglob("*")):
+        if a.is_file():
+            h.update(str(a.relative_to(carpeta)).encode("utf-8"))
+            h.update(a.read_bytes())
+    return h.hexdigest()[:10]
+
+
+def construir_comercial(salida, env):
+    exec_url = variable(env, "APPS_SCRIPT_WEBAPP_URL")
+    clave = variable(env, "LANDING_PUBLIC_KEY")
+    faltan = [n for n, v in (("APPS_SCRIPT_WEBAPP_URL", EXEC.match(exec_url or "")), ("LANDING_PUBLIC_KEY", clave)) if not v]
+    if faltan:
+        return faltan
+    destino = salida / SLUG_COMERCIAL
+    if destino.exists():
+        shutil.rmtree(destino)
+    shutil.copytree(COMERCIAL, destino)
+    version = huella(COMERCIAL)
+    html = (destino / "index.html").read_text(encoding="utf-8")
+    for recurso in ("comercial.css", "comercial.js"):
+        html = html.replace(f'"{recurso}"', f'"{recurso}?v={version}"')
+    (destino / "index.html").write_text(html, encoding="utf-8")
+    publico = {"tenant_id": SLUG_COMERCIAL, "exec_url": exec_url, "secret": clave, "form_id": FORM_CONTACTO_ID}
+    (destino / "config.json").write_text(json.dumps(publico, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    for plantilla, servicios in DEMOS.items():
+        demo = {
+            "tenant_id": "demo",
+            "nombre": "Tu negocio",
+            "template": plantilla,
+            "branding": {},
+            "sector": {"servicios": servicios},
+            "whatsapp": "",
+            "exec_url": "",
+            "secret": "",
+            "form_ids": {"reservas": "demo-reservas", "resenas": "demo-resenas"},
+            "version": version_activos(),
+            "comercial_url": "",
+        }
+        escribir(demo, destino / "demo" / plantilla, True)
+    return []
+
+
 def escribir(publico, destino, copiar):
     if copiar:
         copiar_activos(destino)
@@ -159,6 +209,8 @@ def main():
             slugs = [s for s in slugs if s == args.cliente]
         if not slugs:
             sys.exit("No hay clientes que construir")
+        if SLUG_COMERCIAL in slugs:
+            sys.exit(f"El slug {SLUG_COMERCIAL} está reservado para la landing comercial")
         if not args.salida:
             sys.exit("--todos requiere --salida")
         raiz = args.raiz
@@ -173,8 +225,14 @@ def main():
                 continue
             escribir(publico, args.salida / slug, True)
             if slug == raiz:
-                escribir(publico, args.salida, True)
+                escribir(dict(publico, comercial_url=f"{SLUG_COMERCIAL}/"), args.salida, True)
             print(f"[{slug}] OK")
+        faltan = construir_comercial(args.salida, env)
+        if faltan:
+            errores = True
+            print(f"[{SLUG_COMERCIAL}] Faltan: " + ", ".join(faltan), file=sys.stderr)
+        else:
+            print(f"[{SLUG_COMERCIAL}] OK")
         if errores and en_ci:
             sys.exit(1)
         return

@@ -246,6 +246,10 @@
       var og = document.querySelector('meta[property="og:title"]');
       if (og) og.setAttribute('content', config.nombre);
     }
+    if (/^(\.\.\/)?[a-z0-9-]+\/$/.test(config.comercial_url || '')) {
+      document.querySelector('#firma a').setAttribute('href', config.comercial_url);
+      document.getElementById('firma').hidden = false;
+    }
     var pestanas = document.getElementById('pestanas');
     var paneles = document.getElementById('paneles');
     ['reservas', 'resenas'].forEach(function (tipo, i) {

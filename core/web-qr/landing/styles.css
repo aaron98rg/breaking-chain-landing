@@ -553,6 +553,9 @@ legend { display: block; width: 100%; padding: 0; margin-bottom: 0.375rem; }
 .estado.ok::before { content: "\2713"; font-weight: 700; }
 .estado.error::before { content: "!"; display: inline-grid; place-items: center; width: 1.1rem; height: 1.1rem; border-radius: 50%; background: var(--c-error); color: var(--surface); font-size: 0.7rem; font-weight: 700; }
 
+.firma { margin-top: var(--esp-6); margin-bottom: var(--esp-5); text-align: center; font-size: var(--t-pequeno); color: var(--c-tinta-suave); }
+.firma a { color: inherit; text-underline-offset: 3px; }
+.firma a:hover { color: var(--ink); }
 .trampa { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
 
 #error-global { margin-top: var(--esp-4); }

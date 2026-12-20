@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - core/web-qr/landing/**
+      - core/web-qr/commercial/**
       - clientes/*/config.json
       - .github/workflows/deploy-landing.yml
   workflow_dispatch:
