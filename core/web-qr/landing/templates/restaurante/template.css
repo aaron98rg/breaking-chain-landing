@@ -1,4 +1,22 @@
 @font-face {
+  font-family: "Fraunces";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("fonts/fraunces.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "Fraunces";
+  font-style: italic;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("fonts/fraunces-italic.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
   font-family: "Plus Jakarta Sans";
   font-style: normal;
   font-weight: 400 700;
@@ -20,8 +38,13 @@
   --c-e4: #CFBBA8;
   --c-toldo: #B5523B;
   --c-suelo: #C8B5A3;
-  --f-titulo: "Plus Jakarta Sans", var(--fb-sans);
+  --f-titulo: "Fraunces", var(--fb-serif);
   --f-texto: "Plus Jakarta Sans", var(--fb-sans);
   --f-etiqueta: "Plus Jakarta Sans", var(--fb-sans);
-  --peso-titulo: 600;
+  --peso-titulo: 500;
+  --lh-titulo: 1.02;
 }
+
+h1 { letter-spacing: -0.03em; font-variation-settings: "opsz" 120, "SOFT" 60; }
+.lema { font-family: "Fraunces", var(--fb-serif); font-style: italic; }
+.pestana, .boton { font-family: var(--f-texto); }

@@ -220,6 +220,8 @@
   }
 
   function activarPestana(nombre) {
+    var previa = document.querySelector('.pestana.activa');
+    if (previa && previa.dataset.panel !== nombre) document.getElementById('paneles').setAttribute('data-dir', nombre === 'resenas' ? 'der' : 'izq');
     Array.prototype.forEach.call(document.querySelectorAll('.pestana'), function (t) {
       var activa = t.dataset.panel === nombre;
       t.classList.toggle('activa', activa);
