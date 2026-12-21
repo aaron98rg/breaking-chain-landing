@@ -1,0 +1,542 @@
+{
+ "fuente": {
+  "2026": "date.nager.at",
+  "2027": "date.nager.at"
+ },
+ "anios": {
+  "2026": [
+   {
+    "fecha": "2026-01-01",
+    "nombre": "Año Nuevo",
+    "regiones": null
+   },
+   {
+    "fecha": "2026-01-06",
+    "nombre": "Día de Reyes / Epifanía del Señor",
+    "regiones": null
+   },
+   {
+    "fecha": "2026-02-28",
+    "nombre": "Día de Andalucía",
+    "regiones": [
+     "ES-AN"
+    ]
+   },
+   {
+    "fecha": "2026-03-02",
+    "nombre": "Dia de les Illes Balears",
+    "regiones": [
+     "ES-IB"
+    ]
+   },
+   {
+    "fecha": "2026-03-19",
+    "nombre": "San José",
+    "regiones": [
+     "ES-GA",
+     "ES-MC",
+     "ES-NC",
+     "ES-PV",
+     "ES-VC"
+    ]
+   },
+   {
+    "fecha": "2026-04-02",
+    "nombre": "Jueves Santo",
+    "regiones": [
+     "ES-AN",
+     "ES-AR",
+     "ES-CL",
+     "ES-CM",
+     "ES-CN",
+     "ES-EX",
+     "ES-GA",
+     "ES-IB",
+     "ES-RI",
+     "ES-MD",
+     "ES-MC",
+     "ES-NC",
+     "ES-AS",
+     "ES-PV",
+     "ES-CB"
+    ]
+   },
+   {
+    "fecha": "2026-04-03",
+    "nombre": "Viernes Santo",
+    "regiones": null
+   },
+   {
+    "fecha": "2026-04-06",
+    "nombre": "Lunes de Pascua",
+    "regiones": [
+     "ES-CM",
+     "ES-CT",
+     "ES-IB",
+     "ES-RI",
+     "ES-NC",
+     "ES-PV",
+     "ES-VC"
+    ]
+   },
+   {
+    "fecha": "2026-04-23",
+    "nombre": "Día de Castilla y León",
+    "regiones": [
+     "ES-CL"
+    ]
+   },
+   {
+    "fecha": "2026-04-23",
+    "nombre": "San Jorge (Día de Aragón)",
+    "regiones": [
+     "ES-AR"
+    ]
+   },
+   {
+    "fecha": "2026-05-01",
+    "nombre": "Fiesta del trabajo",
+    "regiones": null
+   },
+   {
+    "fecha": "2026-05-02",
+    "nombre": "Fiesta de la Comunidad de Madrid",
+    "regiones": [
+     "ES-MD"
+    ]
+   },
+   {
+    "fecha": "2026-05-17",
+    "nombre": "Día das Letras Galegas",
+    "regiones": [
+     "ES-GA"
+    ]
+   },
+   {
+    "fecha": "2026-05-30",
+    "nombre": "Día de Canarias",
+    "regiones": [
+     "ES-CN"
+    ]
+   },
+   {
+    "fecha": "2026-05-31",
+    "nombre": "Día de la Región Castilla-La Mancha",
+    "regiones": [
+     "ES-CM"
+    ]
+   },
+   {
+    "fecha": "2026-06-04",
+    "nombre": "Corpus Christi",
+    "regiones": [
+     "ES-CM"
+    ]
+   },
+   {
+    "fecha": "2026-06-09",
+    "nombre": "Día de La Rioja",
+    "regiones": [
+     "ES-RI"
+    ]
+   },
+   {
+    "fecha": "2026-06-09",
+    "nombre": "Día de la Región de Murcia",
+    "regiones": [
+     "ES-MC"
+    ]
+   },
+   {
+    "fecha": "2026-06-24",
+    "nombre": "Sant Joan",
+    "regiones": [
+     "ES-CT",
+     "ES-GA",
+     "ES-VC"
+    ]
+   },
+   {
+    "fecha": "2026-07-25",
+    "nombre": "Santiago Apóstol",
+    "regiones": [
+     "ES-GA",
+     "ES-PV"
+    ]
+   },
+   {
+    "fecha": "2026-07-28",
+    "nombre": "Día de las Instituciones de Cantabria",
+    "regiones": [
+     "ES-CB"
+    ]
+   },
+   {
+    "fecha": "2026-08-15",
+    "nombre": "Asunción",
+    "regiones": null
+   },
+   {
+    "fecha": "2026-09-08",
+    "nombre": "Día de Asturias",
+    "regiones": [
+     "ES-AS"
+    ]
+   },
+   {
+    "fecha": "2026-09-08",
+    "nombre": "Día de Extremadura",
+    "regiones": [
+     "ES-EX"
+    ]
+   },
+   {
+    "fecha": "2026-09-11",
+    "nombre": "Diada Nacional de Catalunya",
+    "regiones": [
+     "ES-CT"
+    ]
+   },
+   {
+    "fecha": "2026-09-15",
+    "nombre": "Festividad de la Bien Aparecida",
+    "regiones": [
+     "ES-CB"
+    ]
+   },
+   {
+    "fecha": "2026-10-09",
+    "nombre": "Dia de la Comunitat Valenciana",
+    "regiones": [
+     "ES-VC"
+    ]
+   },
+   {
+    "fecha": "2026-10-12",
+    "nombre": "Fiesta Nacional de España",
+    "regiones": null
+   },
+   {
+    "fecha": "2026-11-01",
+    "nombre": "Día de todos los Santos",
+    "regiones": null
+   },
+   {
+    "fecha": "2026-11-02",
+    "nombre": "Día siguiente a Todos los Santos",
+    "regiones": [
+     "ES-AN",
+     "ES-AR",
+     "ES-AS",
+     "ES-CN",
+     "ES-CM",
+     "ES-CL",
+     "ES-EX",
+     "ES-MD",
+     "ES-NC"
+    ]
+   },
+   {
+    "fecha": "2026-12-06",
+    "nombre": "Día de la Constitución",
+    "regiones": null
+   },
+   {
+    "fecha": "2026-12-07",
+    "nombre": "Lunes siguiente al Día de la Constitución Española",
+    "regiones": [
+     "ES-AN",
+     "ES-AR",
+     "ES-AS",
+     "ES-CB",
+     "ES-CL",
+     "ES-EX",
+     "ES-MD",
+     "ES-MC",
+     "ES-RI"
+    ]
+   },
+   {
+    "fecha": "2026-12-08",
+    "nombre": "Inmaculada Concepción",
+    "regiones": null
+   },
+   {
+    "fecha": "2026-12-25",
+    "nombre": "Navidad",
+    "regiones": null
+   },
+   {
+    "fecha": "2026-12-26",
+    "nombre": "Feast of Saint Stephen",
+    "regiones": [
+     "ES-CT",
+     "ES-IB"
+    ]
+   }
+  ],
+  "2027": [
+   {
+    "fecha": "2027-01-01",
+    "nombre": "Año Nuevo",
+    "regiones": null
+   },
+   {
+    "fecha": "2027-01-06",
+    "nombre": "Día de Reyes / Epifanía del Señor",
+    "regiones": null
+   },
+   {
+    "fecha": "2027-03-01",
+    "nombre": "Día de Andalucía",
+    "regiones": [
+     "ES-AN"
+    ]
+   },
+   {
+    "fecha": "2027-03-01",
+    "nombre": "Dia de les Illes Balears",
+    "regiones": [
+     "ES-IB"
+    ]
+   },
+   {
+    "fecha": "2027-03-19",
+    "nombre": "San José",
+    "regiones": [
+     "ES-GA",
+     "ES-MD",
+     "ES-MC",
+     "ES-NC",
+     "ES-VC"
+    ]
+   },
+   {
+    "fecha": "2027-03-25",
+    "nombre": "Jueves Santo",
+    "regiones": [
+     "ES-AN",
+     "ES-AR",
+     "ES-CL",
+     "ES-CM",
+     "ES-CN",
+     "ES-EX",
+     "ES-GA",
+     "ES-IB",
+     "ES-RI",
+     "ES-MD",
+     "ES-MC",
+     "ES-NC",
+     "ES-AS",
+     "ES-PV",
+     "ES-CB"
+    ]
+   },
+   {
+    "fecha": "2027-03-26",
+    "nombre": "Viernes Santo",
+    "regiones": null
+   },
+   {
+    "fecha": "2027-03-29",
+    "nombre": "Lunes de Pascua",
+    "regiones": [
+     "ES-CT",
+     "ES-IB",
+     "ES-RI",
+     "ES-NC",
+     "ES-PV",
+     "ES-VC"
+    ]
+   },
+   {
+    "fecha": "2027-04-23",
+    "nombre": "Día de Castilla y León",
+    "regiones": [
+     "ES-CL"
+    ]
+   },
+   {
+    "fecha": "2027-04-23",
+    "nombre": "San Jorge (Día de Aragón)",
+    "regiones": [
+     "ES-AR"
+    ]
+   },
+   {
+    "fecha": "2027-05-01",
+    "nombre": "Fiesta del trabajo",
+    "regiones": null
+   },
+   {
+    "fecha": "2027-05-02",
+    "nombre": "Fiesta de la Comunidad de Madrid",
+    "regiones": [
+     "ES-MD"
+    ]
+   },
+   {
+    "fecha": "2027-05-17",
+    "nombre": "Día das Letras Galegas",
+    "regiones": [
+     "ES-GA"
+    ]
+   },
+   {
+    "fecha": "2027-05-27",
+    "nombre": "Corpus Christi",
+    "regiones": [
+     "ES-CM"
+    ]
+   },
+   {
+    "fecha": "2027-05-30",
+    "nombre": "Día de Canarias",
+    "regiones": [
+     "ES-CN"
+    ]
+   },
+   {
+    "fecha": "2027-05-31",
+    "nombre": "Día de la Región Castilla-La Mancha",
+    "regiones": [
+     "ES-CM"
+    ]
+   },
+   {
+    "fecha": "2027-06-09",
+    "nombre": "Día de La Rioja",
+    "regiones": [
+     "ES-RI"
+    ]
+   },
+   {
+    "fecha": "2027-06-09",
+    "nombre": "Día de la Región de Murcia",
+    "regiones": [
+     "ES-MC"
+    ]
+   },
+   {
+    "fecha": "2027-06-24",
+    "nombre": "Sant Joan",
+    "regiones": [
+     "ES-CT"
+    ]
+   },
+   {
+    "fecha": "2027-07-25",
+    "nombre": "Santiago Apóstol",
+    "regiones": [
+     "ES-GA",
+     "ES-PV"
+    ]
+   },
+   {
+    "fecha": "2027-07-28",
+    "nombre": "Día de las Instituciones de Cantabria",
+    "regiones": [
+     "ES-CB"
+    ]
+   },
+   {
+    "fecha": "2027-08-15",
+    "nombre": "Asunción",
+    "regiones": null
+   },
+   {
+    "fecha": "2027-08-16",
+    "nombre": "Lunes siguiente a la Asunción de la Virgen",
+    "regiones": [
+     "ES-AN",
+     "ES-AR",
+     "ES-AS",
+     "ES-CN",
+     "ES-CL",
+     "ES-MD"
+    ]
+   },
+   {
+    "fecha": "2027-09-08",
+    "nombre": "Día de Asturias",
+    "regiones": [
+     "ES-AS"
+    ]
+   },
+   {
+    "fecha": "2027-09-08",
+    "nombre": "Día de Extremadura",
+    "regiones": [
+     "ES-EX"
+    ]
+   },
+   {
+    "fecha": "2027-09-11",
+    "nombre": "Diada Nacional de Catalunya",
+    "regiones": [
+     "ES-CT"
+    ]
+   },
+   {
+    "fecha": "2027-09-15",
+    "nombre": "Festividad de la Bien Aparecida",
+    "regiones": [
+     "ES-CB"
+    ]
+   },
+   {
+    "fecha": "2027-10-07",
+    "nombre": "Aniversario del primer Gobierno Vasco",
+    "regiones": [
+     "ES-PV"
+    ]
+   },
+   {
+    "fecha": "2027-10-09",
+    "nombre": "Dia de la Comunitat Valenciana",
+    "regiones": [
+     "ES-VC"
+    ]
+   },
+   {
+    "fecha": "2027-10-11",
+    "nombre": "Sustitución 15 de agosto",
+    "regiones": [
+     "ES-EX"
+    ]
+   },
+   {
+    "fecha": "2027-10-12",
+    "nombre": "Fiesta Nacional de España",
+    "regiones": null
+   },
+   {
+    "fecha": "2027-11-01",
+    "nombre": "Día de todos los Santos",
+    "regiones": null
+   },
+   {
+    "fecha": "2027-12-06",
+    "nombre": "Día de la Constitución",
+    "regiones": null
+   },
+   {
+    "fecha": "2027-12-08",
+    "nombre": "Inmaculada Concepción",
+    "regiones": null
+   },
+   {
+    "fecha": "2027-12-25",
+    "nombre": "Navidad",
+    "regiones": null
+   },
+   {
+    "fecha": "2027-12-26",
+    "nombre": "Feast of Saint Stephen",
+    "regiones": [
+     "ES-CT"
+    ]
+   }
+  ]
+ }
+}

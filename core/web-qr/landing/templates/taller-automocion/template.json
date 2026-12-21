@@ -1,0 +1,11 @@
+{
+  "base": "generico",
+  "nombre": "taller-automocion",
+  "lema": "Pide cita para tu coche",
+  "etiqueta": "Citas y reseñas",
+  "reservas": {
+    "etiqueta": "Cita de taller",
+    "boton": "Pedir cita",
+    "form_name": "Cita de taller"
+  }
+}

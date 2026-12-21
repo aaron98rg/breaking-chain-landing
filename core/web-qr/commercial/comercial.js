@@ -16,7 +16,6 @@
     ['Plan', 'DROPDOWN'],
     ['Mensaje', 'TEXTAREA']
   ];
-  var NOMBRES = { restaurante: 'Restaurante', peluqueria: 'Peluquería', generico: 'Comercio' };
   var PREFIJO = /[?&]test=1(&|$)/.test(window.location.search) ? 'test-' : '';
   var config = null;
   var mascotas = { hero: null, form: null };
@@ -142,19 +141,13 @@
       });
   }
 
-  function elegirPlantilla(boton, enfocar) {
-    var nombre = boton.dataset.plantilla;
+  function elegirPlantilla(selector) {
+    var nombre = selector.value;
     var marco = document.getElementById('movil');
     var demo = document.getElementById('demo');
-    Array.prototype.forEach.call(document.querySelectorAll('.selector [role="tab"]'), function (b) {
-      var activo = b === boton;
-      b.setAttribute('aria-selected', activo ? 'true' : 'false');
-      b.setAttribute('tabindex', activo ? '0' : '-1');
-    });
-    if (enfocar) boton.focus();
-    if (demo.getAttribute('src') === 'demo/' + nombre + '/') return;
+    if (!/^[a-z-]+$/.test(nombre) || demo.getAttribute('src') === 'demo/' + nombre + '/') return;
     marco.setAttribute('data-cargando', '');
-    demo.title = 'Vista previa de la plantilla ' + NOMBRES[nombre];
+    demo.title = 'Vista previa de la plantilla ' + selector.options[selector.selectedIndex].text;
     demo.setAttribute('src', 'demo/' + nombre + '/');
   }
 
@@ -288,15 +281,8 @@
         errorCampo(form.elements.Plan, '');
       });
     });
-    var pestanas = Array.prototype.slice.call(document.querySelectorAll('.selector [role="tab"]'));
-    pestanas.forEach(function (b, i) {
-      b.addEventListener('click', function () { elegirPlantilla(b, false); });
-      b.addEventListener('keydown', function (ev) {
-        if (ev.key !== 'ArrowRight' && ev.key !== 'ArrowLeft') return;
-        ev.preventDefault();
-        elegirPlantilla(pestanas[(i + (ev.key === 'ArrowRight' ? 1 : pestanas.length - 1)) % pestanas.length], true);
-      });
-    });
+    var sector = document.getElementById('sector');
+    sector.addEventListener('change', function () { elegirPlantilla(sector); });
     document.getElementById('demo').addEventListener('load', function () { document.getElementById('movil').removeAttribute('data-cargando'); });
     fetch('config.json', { cache: 'no-store' })
       .then(function (r) { if (!r.ok) throw new Error('http'); return r.json(); })

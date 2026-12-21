@@ -1,0 +1,11 @@
+{
+  "base": "peluqueria",
+  "nombre": "barberia",
+  "lema": "Reserva tu corte en un minuto",
+  "etiqueta": "Citas y reseñas",
+  "reservas": {
+    "etiqueta": "Citas",
+    "boton": "Reservar corte",
+    "form_name": "Citas"
+  }
+}

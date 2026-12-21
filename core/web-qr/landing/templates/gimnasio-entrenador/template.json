@@ -1,0 +1,11 @@
+{
+  "base": "generico",
+  "nombre": "gimnasio-entrenador",
+  "lema": "Reserva tu clase o entrenamiento",
+  "etiqueta": "Clases y reseñas",
+  "reservas": {
+    "etiqueta": "Clases",
+    "boton": "Reservar clase",
+    "form_name": "Clases"
+  }
+}

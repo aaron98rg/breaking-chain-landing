@@ -6,6 +6,8 @@ on:
     paths:
       - core/web-qr/landing/**
       - core/web-qr/commercial/**
+      - core/plan_matrix.json
+      - core/festivos/es.json
       - clientes/*/config.json
       - .github/workflows/deploy-landing.yml
   workflow_dispatch:
@@ -26,20 +28,42 @@ concurrency:
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            core/web-qr
+            core/plan_matrix.json
+            core/festivos
+            clientes
+          sparse-checkout-cone-mode: false
       - uses: actions/setup-python@v5
         with:
-          python-version: "3.12"
+          python-version: "3.12.8"
+      - name: Tests del esquema y la build
+        working-directory: core/web-qr/landing
+        env:
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: python -m unittest -q test_preparar_landing
       - name: Construir sitio
         env:
+          PYTHONDONTWRITEBYTECODE: "1"
           APPS_SCRIPT_WEBAPP_URL: ${{ secrets.APPS_SCRIPT_WEBAPP_URL }}
           LANDING_PUBLIC_KEY: ${{ secrets.LANDING_PUBLIC_KEY }}
+          AUTOMATIK_WORKER_URL: ${{ vars.AUTOMATIK_WORKER_URL }}
           RAIZ: ${{ github.event.inputs.raiz }}
+          CI: "true"
         run: python core/web-qr/landing/preparar_landing.py --todos --salida _site --raiz "${RAIZ:-breaking-chain}"
-      - name: Retirar archivos no publicables
-        run: find _site -name preparar_landing.py -delete
+      - name: Verificar contenido publicable
+        run: |
+          find _site -type f \( -name "*.py" -o -name "*.pyc" -o -name "*.gs" -o -name "*.test.*" -o -name ".env*" -o -name "wrangler.*" \) -print -delete
+          for prohibido in admin video-pipeline apps-script portal; do
+            if [ -e "_site/$prohibido" ]; then echo "carpeta no publicable: $prohibido"; exit 1; fi
+          done
+          if grep -rIl --include=*.json -E "ADMIN_SECRET|ADMIN_TOKEN|GITHUB_TOKEN|TELEGRAM_BOT_TOKEN|SHOTSTACK_API_KEY|MUSE_API_KEY|private_key|raw_folder_id|output_folder_id" _site; then echo "posible secreto en _site"; exit 1; fi
+          find _site -type f | sort | sha256sum
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
@@ -47,7 +71,7 @@ jobs:
 
   deploy:
     needs: build
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}

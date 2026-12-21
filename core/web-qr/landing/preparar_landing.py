@@ -7,9 +7,11 @@ import shutil
 import sys
 from pathlib import Path
 
+import esquema
+
 RAIZ = Path(__file__).resolve().parents[3]
 AQUI = Path(__file__).resolve().parent
-PLANTILLAS = ("restaurante", "peluqueria", "generico")
+PLANTILLAS = esquema.SECTORES
 ACTIVOS = ("index.html", "app.js", "styles.css", "custom.css", "templates")
 SLUG = re.compile(r"^[a-z0-9][a-z0-9-]{1,40}$")
 ID_FORM = re.compile(r"^[A-Za-z0-9_-]{3,80}$")
@@ -18,7 +20,21 @@ EXEC = re.compile(r"^https://script\.google\.com/macros/s/[\w-]+/exec$")
 COMERCIAL = AQUI.parent / "commercial"
 SLUG_COMERCIAL = "automatik"
 FORM_CONTACTO_ID = "automatik-contacto"
-DEMOS = {"restaurante": ["Mesa", "Barra", "Terraza"], "peluqueria": ["Corte", "Color", "Peinado"], "generico": []}
+DEMOS = {
+    "restaurante": ["Mesa", "Barra", "Terraza"],
+    "bar-cafeteria": ["Mesa", "Barra", "Terraza"],
+    "pasteleria-panaderia": ["Tarta", "Pan por encargo", "Bandeja de dulces"],
+    "peluqueria": ["Corte", "Color", "Peinado"],
+    "barberia": ["Corte", "Barba", "Corte y barba"],
+    "estetica-unas": ["Manicura", "Pedicura", "Tratamiento facial"],
+    "fisioterapia-bienestar": ["Fisioterapia", "Masaje", "Valoración"],
+    "gimnasio-entrenador": ["Clase grupal", "Entrenamiento personal", "Valoración física"],
+    "taller-automocion": ["Revisión", "Cambio de aceite", "Neumáticos", "Diagnosis"],
+    "tienda-local": ["Recogida en tienda", "Encargo"],
+    "clinica-consulta": ["Primera consulta", "Revisión", "Seguimiento"],
+    "generico": [],
+}
+FESTIVOS = json.loads((RAIZ / "core" / "festivos" / "es.json").read_text(encoding="utf-8"))
 
 
 def leer_env(ruta):
@@ -91,6 +107,9 @@ def construir(slug, cliente, env):
         else:
             branding[clave] = valor
 
+    resuelto, errores = esquema.validar(cliente)
+    faltan.extend(errores)
+    worker = variable(env, "AUTOMATIK_WORKER_URL").rstrip("/")
     sector = cliente.get("sector") or {}
     publico = {
         "tenant_id": tenant_id,
@@ -104,8 +123,32 @@ def construir(slug, cliente, env):
         "form_ids": {"reservas": reservas, "resenas": resenas},
         "version": version_activos(),
         "comercial_url": f"../{SLUG_COMERCIAL}/",
+        "plan": resuelto["plan"],
+        "addons": resuelto["addons"],
+        "sections": resuelto["sections"],
+        "theme": resuelto["theme"],
+        "forms": resuelto["forms"],
+        "texts": resuelto["texts"],
+        "calendar": calendario_publico(resuelto["calendar"]) if resuelto["addons"]["calendario_mensual"] and resuelto["calendar"] else None,
+        "disponibilidad_url": f"{worker}/api/publico/disponibilidad?tenant={tenant_id}" if worker.startswith("https://") and resuelto["addons"]["calendario_mensual"] else "",
     }
     return publico, faltan
+
+
+def festivos_de(region):
+    salida = []
+    for lista in FESTIVOS["anios"].values():
+        salida.extend(f["fecha"] for f in lista if not f["regiones"] or (region and region in f["regiones"]))
+    return sorted(set(salida))
+
+
+def calendario_publico(cal):
+    return {
+        "dias_laborables": cal.get("dias_laborables", [1, 2, 3, 4, 5]),
+        "franjas": cal.get("franjas", {}),
+        "cerrados": sorted(set(festivos_de(cal.get("region", "")) + cal.get("festivos_propios", []) + cal.get("bloqueados", []))),
+        "duracion_cita_min": cal.get("duracion_cita_min", 30),
+    }
 
 
 def version_activos():
@@ -148,12 +191,107 @@ def huella(carpeta):
     return h.hexdigest()[:10]
 
 
+ETIQUETAS_ADDON = {
+    "reservas": "Reservas y agenda del día",
+    "resenas_buzon_privado": "Buzón privado de reseñas",
+    "qr_fisico": "QR físico en tu local",
+    "portal_cliente": "Portal del negocio",
+    "calendario_mensual": "Calendario mensual con festivos",
+    "subida_videos": "Subida de vídeos desde el móvil",
+    "edicion_automatizada": "Edición de vídeo lista para publicar",
+    "formularios_dinamicos": "Formularios a tu medida",
+    "anuncios_locales": "Campaña de anuncios local",
+    "concursos": "Concurso mensual",
+}
+
+
+def euros(valor):
+    return f"{valor} €"
+
+
+def lineas_plan(plan):
+    lineas = [f"{plan['expositores_qr']} expositor{'es' if plan['expositores_qr'] > 1 else ''} QR" + (f" + {plan['pegatinas']} pegatinas" if plan["pegatinas"] else "")]
+    if plan["videos_mes"]:
+        lineas.append(f"{plan['videos_mes']} vídeos al mes (máx. {plan['max_duracion_sec']} s, {plan['revisiones_video']} revisión)")
+    if plan["clips_ia"]:
+        lineas.append(f"Hasta {plan['clips_ia']} clips IA cortos (4-6 s)")
+    if plan["campanas_locales"]:
+        lineas.append(f"{plan['campanas_locales']} campaña local al mes (inversión a tu cargo)")
+    if plan["concursos_mes"]:
+        lineas.append(f"{plan['concursos_mes']} concurso al mes")
+    lineas.append(f"{plan['cambios_menores_mes']} cambio{'s' if plan['cambios_menores_mes'] > 1 else ''} menor{'es' if plan['cambios_menores_mes'] > 1 else ''} al mes")
+    return lineas
+
+
+def html_planes():
+    m = esquema.MATRIX
+    publicos = [(k, v) for k, v in m["planes"].items() if v["publico"]]
+    tarjetas = []
+    for clave, plan in publicos:
+        destacado = clave == "pro"
+        items = "".join(f"<li>{l}</li>" for l in lineas_plan(plan))
+        tarjetas.append(
+            f'<article class="plan revela recorte{" destacado" if destacado else ""}">'
+            + ('<p class="mono-label sello">Recomendado</p>' if destacado else "")
+            + f'<h3>{plan["nombre"]}</h3><p class="precio tabular"><span>{plan["cuota"]}</span> € / mes + IVA</p>'
+            + f'<p class="alta tabular">Alta {euros(plan["alta"])} · <strong>piloto {euros(plan["alta_piloto"])}</strong></p>'
+            + f'<p class="resumen">{plan["resumen"]}</p><ul>{items}</ul>'
+            + f'<a class="boton{" primario" if destacado else ""}" href="#contacto" data-plan="{plan["nombre"]}">Elegir {plan["nombre"]}</a></article>'
+        )
+    medida = m["planes"]["medida"]
+    return '<div class="planes">' + "".join(tarjetas) + f'</div><p class="nota-medida revela">¿Necesitas algo fuera de la tabla? <a href="#contacto" data-plan="{medida["nombre"]}">Plan {medida["nombre"]}</a>: {medida["resumen"].lower()}</p>'
+
+
+def html_tabla():
+    m = esquema.MATRIX
+    publicos = [v for v in m["planes"].values() if v["publico"]]
+    def fila(titulo, valores):
+        celdas = "".join(f'<td{" class=\"no\"" if v in ("No", "0") else ""}>{v}</td>' for v in valores)
+        return f'<tr><th scope="row">{titulo}</th>{celdas}</tr>'
+    filas = [
+        fila("Cuota mensual (+ IVA)", [euros(p["cuota"]) for p in publicos]),
+        fila("Alta estándar", [euros(p["alta"]) for p in publicos]),
+        fila(f"Alta piloto ({m['plazas_piloto']} primeros locales)", [euros(p["alta_piloto"]) for p in publicos]),
+        fila("Expositores QR", [str(p["expositores_qr"]) for p in publicos]),
+        fila("Pegatinas QR", [str(p["pegatinas"]) for p in publicos]),
+        fila("Vídeos al mes (máx. 30 s, 1 revisión)", [str(p["videos_mes"]) for p in publicos]),
+        fila("Clips IA cortos (4-6 s)", [str(p["clips_ia"]) for p in publicos]),
+        fila("Cambios menores al mes", [str(p["cambios_menores_mes"]) for p in publicos]),
+    ]
+    filas += [fila(ETIQUETAS_ADDON[a], ["Sí" if p["addons"][a] else "No" for p in publicos]) for a in m["addons"]]
+    cabecera = "".join(f'<th scope="col">{p["nombre"]}</th>' for p in publicos)
+    return f'<table class="tabular"><thead><tr><th scope="col">Entregable</th>{cabecera}</tr></thead><tbody>{"".join(filas)}</tbody></table>'
+
+
+def html_extras():
+    m = esquema.MATRIX
+    extras = "".join(f'<li><span>{e["nombre"]}</span><span class="tabular">{euros(e["precio"])} + IVA</span></li>' for e in m["extras"])
+    condiciones = "".join(f"<li>{c}</li>" for c in m["condiciones"])
+    return f'<div class="extras"><div><h3>Extras a la carta</h3><ul class="lista-extras">{extras}</ul></div><div><h3>Condiciones</h3><ul class="lista-condiciones">{condiciones}</ul></div></div>'
+
+
+def html_opciones_plan():
+    nombres = [v["nombre"] for v in esquema.MATRIX["planes"].values()] + ["No lo sé"]
+    return "".join(f"<option>{n}</option>" for n in nombres)
+
+
+BLOQUES = {"planes": html_planes, "tabla": html_tabla, "extras": html_extras, "opciones-plan": html_opciones_plan}
+MARCA = re.compile(r"(<!-- generado:([a-z-]+) -->)(.*?)(<!-- /generado:\2 -->)", re.S)
+
+
+def sincronizar_comercial(html):
+    return MARCA.sub(lambda m: m.group(1) + BLOQUES[m.group(2)]() + m.group(4), html)
+
+
 def construir_comercial(salida, env):
     exec_url = variable(env, "APPS_SCRIPT_WEBAPP_URL")
     clave = variable(env, "LANDING_PUBLIC_KEY")
     faltan = [n for n, v in (("APPS_SCRIPT_WEBAPP_URL", EXEC.match(exec_url or "")), ("LANDING_PUBLIC_KEY", clave)) if not v]
     if faltan:
         return faltan
+    original = (COMERCIAL / "index.html").read_text(encoding="utf-8")
+    if sincronizar_comercial(original) != original or len(MARCA.findall(original)) != len(BLOQUES):
+        return ["bloques generados de index.html desactualizados: ejecuta --sincronizar-comercial"]
     destino = salida / SLUG_COMERCIAL
     if destino.exists():
         shutil.rmtree(destino)
@@ -197,9 +335,15 @@ def main():
     parser.add_argument("--todos", action="store_true")
     parser.add_argument("--raiz", default=None)
     parser.add_argument("--salida", type=Path, default=None)
+    parser.add_argument("--sincronizar-comercial", action="store_true")
     args = parser.parse_args()
 
-    en_ci = bool(os.environ.get("CI"))
+    if args.sincronizar_comercial:
+        ruta = COMERCIAL / "index.html"
+        ruta.write_text(sincronizar_comercial(ruta.read_text(encoding="utf-8")), encoding="utf-8")
+        print(f"Sincronizado {ruta}")
+        return
+
     env = leer_env(RAIZ / ".env")
 
     if args.todos:
@@ -232,7 +376,7 @@ def main():
             print(f"[{SLUG_COMERCIAL}] Faltan: " + ", ".join(faltan), file=sys.stderr)
         else:
             print(f"[{SLUG_COMERCIAL}] OK")
-        if errores and en_ci:
+        if errores:
             sys.exit(1)
         return
 
@@ -240,8 +384,7 @@ def main():
     publico, faltan = construir(slug, cargar_cliente(slug), env)
     if faltan:
         print("Faltan: " + ", ".join(faltan), file=sys.stderr)
-        if en_ci:
-            sys.exit(1)
+        sys.exit(1)
     destino = args.salida or AQUI
     escribir(publico, destino, destino.resolve() != AQUI.resolve())
     print(f"Escrito {destino / 'config.json'}")

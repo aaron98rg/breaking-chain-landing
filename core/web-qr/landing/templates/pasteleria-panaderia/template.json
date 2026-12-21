@@ -1,0 +1,11 @@
+{
+  "base": "restaurante",
+  "nombre": "pasteleria-panaderia",
+  "lema": "Encarga tu tarta o cuéntanos qué tal",
+  "etiqueta": "Encargos y reseñas",
+  "reservas": {
+    "etiqueta": "Encargos",
+    "boton": "Hacer encargo",
+    "form_name": "Encargos"
+  }
+}

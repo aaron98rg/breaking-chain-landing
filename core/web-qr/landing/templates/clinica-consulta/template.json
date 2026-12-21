@@ -1,0 +1,11 @@
+{
+  "base": "generico",
+  "nombre": "clinica-consulta",
+  "lema": "Pide tu consulta en un minuto",
+  "etiqueta": "Consultas y reseñas",
+  "reservas": {
+    "etiqueta": "Consultas",
+    "boton": "Pedir consulta",
+    "form_name": "Consultas"
+  }
+}

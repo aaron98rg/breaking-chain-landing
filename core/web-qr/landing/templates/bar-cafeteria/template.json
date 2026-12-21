@@ -1,0 +1,11 @@
+{
+  "base": "restaurante",
+  "nombre": "bar-cafeteria",
+  "lema": "Tu mesa, tu café y tu opinión",
+  "etiqueta": "Mesas y reseñas",
+  "reservas": {
+    "etiqueta": "Mesas",
+    "boton": "Reservar mesa",
+    "form_name": "Mesas"
+  }
+}

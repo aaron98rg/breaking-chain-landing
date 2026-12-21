@@ -2,15 +2,22 @@
   'use strict';
 
   var CONFIG_URL = 'config.json';
-  var PLANTILLAS = ['restaurante', 'peluqueria', 'generico'];
+  var NOMBRE_PLANTILLA = /^[a-z][a-z-]{2,30}$/;
   var MENSAJES = {
     ok: '¡Enviado! Gracias.',
     duplicado: 'Ya habíamos recibido este envío.',
     invalido: 'Revisa los campos marcados.',
     red: 'No se pudo enviar. Inténtalo de nuevo.',
     sinConfig: 'La página no está configurada todavía.',
-    demo: 'Demo: en tu página, este envío llegaría a tu hoja y a tu email.'
+    demo: 'Demo: en tu página, este envío llegaría a tu hoja y a tu email.',
+    cerrado: 'Ese día no hay citas disponibles.',
+    fueraHorario: 'Esa hora está fuera del horario.',
+    completa: 'Esa hora ya está completa. Elige otra.'
   };
+  var TIPOS_ESQUEMA = { texto: 'text', email: 'email', telefono: 'tel', fecha: 'date', hora: 'time', numero: 'number', select: 'select', textarea: 'textarea', checkbox: 'checkbox', valoracion: 'rating' };
+  var NOMBRES_CANONICOS = { nombre: 'Nombre', email: 'Email', telefono: 'Telefono', fecha: 'Fecha', hora: 'Hora', personas: 'Personas', servicio: 'Servicio', notas: 'Notas', valoracion: 'Valoracion', comentario: 'Comentario', privado: 'Privado' };
+  var AUTOCOMPLETAR = { nombre: 'name', email: 'email', telefono: 'tel' };
+  var disponibilidad = { meses: {}, estatica: null };
   var TIPOS_PAYLOAD = {
     text: 'INPUT_TEXT',
     email: 'INPUT_EMAIL',
@@ -64,6 +71,62 @@
       if (!r.ok) throw new Error('http ' + r.status);
       return r.json();
     });
+  }
+
+  function aplicarTema(theme) {
+    var raiz = document.documentElement;
+    var t = theme || {};
+    var colores = { bg: ['--c-fondo'], surface: ['--c-superficie'], ink: ['--c-tinta'], accent: ['--c-acento', '--accent'] };
+    Object.keys(colores).forEach(function (k) {
+      if (/^#[0-9a-fA-F]{3,8}$/.test(t[k] || '')) colores[k].forEach(function (v) { raiz.style.setProperty(v, t[k]); });
+    });
+    if (/^([0-9]|[1-3][0-9]|40)px$/.test(t.radius || '')) ['--radius', '--r-campo', '--r-boton'].forEach(function (v) { raiz.style.setProperty(v, t.radius); });
+    if (/^[A-Za-z0-9 -]{1,60}$/.test(t.font_display || '')) raiz.style.setProperty('--f-titulo', '"' + t.font_display + '", var(--fb-sans)');
+    if (/^[A-Za-z0-9 -]{1,60}$/.test(t.font_body || '')) raiz.style.setProperty('--f-texto', '"' + t.font_body + '", var(--fb-sans)');
+    if (t.animacion === 'reducida' || t.animacion === 'ninguna') raiz.setAttribute('data-animacion', t.animacion);
+  }
+
+  function camposDesdeEsquema(lista) {
+    return lista.map(function (c) {
+      var canonico = NOMBRES_CANONICOS[c.id];
+      var v = c.validacion || {};
+      return {
+        name: canonico || c.id,
+        label: c.etiqueta,
+        type: TIPOS_ESQUEMA[c.tipo] || 'text',
+        required: c.obligatorio === true,
+        placeholder: c.placeholder || null,
+        opciones: c.opciones,
+        min: v.min,
+        max: v.max,
+        maxlength: v.maxlength,
+        patron: v.patron,
+        autocomplete: AUTOCOMPLETAR[c.id],
+        grupo: c.tipo === 'fecha' || c.tipo === 'hora' ? 'cuando' : null,
+        min_hoy: c.tipo === 'fecha',
+        duracion_min: c.duracion_min,
+        payload_label: c.id === 'privado' ? 'Mensaje privado' : canonico ? null : c.etiqueta
+      };
+    });
+  }
+
+  function aplicarTextos(t) {
+    if (!t || typeof t !== 'object') return;
+    var texto = function (v, max) { return typeof v === 'string' && v.trim() && v.length <= max ? v.trim() : ''; };
+    if (texto(t.lema, 120)) plantilla.lema = texto(t.lema, 120);
+    if (texto(t.etiqueta, 40)) plantilla.etiqueta = texto(t.etiqueta, 40);
+    if (texto(t.boton_reservas, 40) && plantilla.reservas) plantilla.reservas.boton = texto(t.boton_reservas, 40);
+    if (texto(t.boton_resenas, 40) && plantilla.resenas) plantilla.resenas.boton = texto(t.boton_resenas, 40);
+  }
+
+  function fusionarPlantilla(base, propia) {
+    var salida = JSON.parse(JSON.stringify(base));
+    Object.keys(propia).forEach(function (k) {
+      if (k === 'base') return;
+      if ((k === 'reservas' || k === 'resenas') && propia[k] && typeof propia[k] === 'object') salida[k] = Object.assign({}, salida[k], propia[k]);
+      else salida[k] = propia[k];
+    });
+    return salida;
   }
 
   function aplicarBranding(branding) {
@@ -172,7 +235,9 @@
         min: campo.min,
         max: campo.max,
         step: t === 'number' ? 1 : null,
-        value: campo.value
+        value: campo.value,
+        maxlength: campo.maxlength,
+        pattern: campo.patron
       });
     }
     if (campo.required === true) control.setAttribute('required', '');
@@ -188,6 +253,8 @@
   }
 
   function crearFormulario(tipo, def) {
+    if (config.forms && Array.isArray(config.forms[tipo]) && config.forms[tipo].length) def = Object.assign({}, def, { campos: camposDesdeEsquema(config.forms[tipo]) });
+    plantilla[tipo] = def;
     var form = el('form', { id: 'form-' + tipo, 'data-tipo': tipo, novalidate: true });
     form.appendChild(el('div', { clase: 'trampa', 'aria-hidden': 'true' }, [
       el('label', { texto: 'No rellenar' }, [el('input', { type: 'text', name: 'Web', tabindex: '-1', autocomplete: 'off' })])
@@ -247,13 +314,17 @@
       var og = document.querySelector('meta[property="og:title"]');
       if (og) og.setAttribute('content', config.nombre);
     }
-    if (/^(\.\.\/)?[a-z0-9-]+\/$/.test(config.comercial_url || '')) {
+    var visibles = config.sections || {};
+    if (/^(\.\.\/)?[a-z0-9-]+\/$/.test(config.comercial_url || '') && visibles.firma !== false) {
       document.querySelector('#firma a').setAttribute('href', config.comercial_url);
       document.getElementById('firma').hidden = false;
     }
     var pestanas = document.getElementById('pestanas');
     var paneles = document.getElementById('paneles');
-    ['reservas', 'resenas'].forEach(function (tipo, i) {
+    var tipos = ['reservas', 'resenas'].filter(function (t) { return visibles[t] !== false; });
+    if (!tipos.length) tipos = ['reservas'];
+    if (tipos.length === 1) pestanas.hidden = true;
+    tipos.forEach(function (tipo, i) {
       var def = plantilla[tipo];
       pestanas.appendChild(el('button', {
         type: 'button',
@@ -284,9 +355,9 @@
         otra.focus();
       });
     });
-    activarPestana('reservas');
+    activarPestana(tipos[0]);
     var hash = window.location.hash.replace('#', '');
-    if (hash === 'resenas' || hash === 'reservas') activarPestana(hash);
+    if (tipos.indexOf(hash) !== -1) activarPestana(hash);
   }
 
   function endpoint() {
@@ -384,6 +455,60 @@
     return invalidos;
   }
 
+  function minutos(h) {
+    var p = String(h || '').split(':');
+    return Number(p[0]) * 60 + Number(p[1] || 0);
+  }
+
+  function normalizarDisponibilidad(d) {
+    return {
+      laborables: Array.isArray(d.dias_laborables) ? d.dias_laborables : [1, 2, 3, 4, 5, 6, 7],
+      franjas: d.franjas && typeof d.franjas === 'object' ? d.franjas : {},
+      cerrados: Array.isArray(d.cerrados) ? d.cerrados : [],
+      completas: d.completas && typeof d.completas === 'object' ? d.completas : {},
+      duracion: Number(d.duracion_cita_min) || 0
+    };
+  }
+
+  function cargarDisponibilidad(fecha) {
+    if (!config.calendar && !config.disponibilidad_url) return Promise.resolve(null);
+    var mes = String(fecha || '').slice(0, 7);
+    if (!/^\d{4}-\d{2}$/.test(mes)) return Promise.resolve(null);
+    if (disponibilidad.meses[mes]) return Promise.resolve(disponibilidad.meses[mes]);
+    var estatica = config.calendar ? normalizarDisponibilidad(config.calendar) : null;
+    if (!/^https:\/\//.test(config.disponibilidad_url || '') || config.demo === true) return Promise.resolve(estatica);
+    return pedirJson(config.disponibilidad_url + '&mes=' + mes)
+      .then(function (d) {
+        if (!d || !d.ok) return estatica;
+        disponibilidad.meses[mes] = normalizarDisponibilidad(d);
+        return disponibilidad.meses[mes];
+      })
+      .catch(function () { return estatica; });
+  }
+
+  function duracionElegida(form, base) {
+    var dur = base;
+    (plantilla.reservas.campos || []).forEach(function (c) {
+      var e = form.elements[c.name];
+      if (c.duracion_min && e && e.value) dur = c.duracion_min;
+    });
+    return dur;
+  }
+
+  function comprobarDisponibilidad(form, valores, d) {
+    if (!d || !valores.Fecha) return '';
+    var partes = valores.Fecha.split('-');
+    var dia = new Date(Number(partes[0]), Number(partes[1]) - 1, Number(partes[2])).getDay() || 7;
+    if (d.cerrados.indexOf(valores.Fecha) !== -1 || d.laborables.indexOf(dia) === -1) return 'cerrado';
+    if (!valores.Hora) return '';
+    var franjas = d.franjas[String(dia)];
+    var inicio = minutos(valores.Hora);
+    var fin = inicio + duracionElegida(form, d.duracion);
+    if (Array.isArray(franjas) && franjas.length && !franjas.some(function (f) { return inicio >= minutos(f[0]) && fin <= minutos(f[1]); })) return 'fueraHorario';
+    if ((d.completas[valores.Fecha] || []).indexOf(valores.Hora) !== -1) return 'completa';
+    return '';
+  }
+
   function estado(form, texto, clase) {
     var p = form.querySelector('.estado');
     p.textContent = texto;
@@ -417,6 +542,24 @@
       if (invalidos[0] && invalidos[0].focus) invalidos[0].focus();
       return;
     }
+    if (tipo !== 'reservas') return continuarEnvio(form, tipo, valores);
+    boton.disabled = true;
+    cargarDisponibilidad(valores.Fecha).then(function (d) {
+      boton.disabled = false;
+      var motivo = comprobarDisponibilidad(form, valores, d);
+      if (!motivo) return continuarEnvio(form, tipo, valores);
+      var campo = form.elements[motivo === 'cerrado' ? 'Fecha' : 'Hora'] || form.elements.Fecha;
+      if (campo) {
+        campo.setAttribute('aria-invalid', 'true');
+        errorCampo(form, campo, MENSAJES[motivo]);
+        campo.focus();
+      }
+      estado(form, MENSAJES[motivo], 'error');
+    });
+  }
+
+  function continuarEnvio(form, tipo, valores) {
+    var boton = form.querySelector('button[type="submit"]');
     if (config.demo === true) {
       estado(form, MENSAJES.demo, 'ok');
       form.reset();
@@ -438,13 +581,17 @@
     })
       .then(function (r) { return r.json(); })
       .then(function (res) {
+        if (res && res.error === 'no_disponible') {
+          disponibilidad.meses = {};
+          throw new Error('completa');
+        }
         if (!res || !res.ok || res.ignorado) throw new Error('rechazado');
         estado(form, res.duplicado ? MENSAJES.duplicado : MENSAJES.ok, 'ok');
         form.reset();
         limpiarEstados(form);
         ids[tipo] = nuevoId();
       })
-      .catch(function () { estado(form, MENSAJES.red, 'error'); })
+      .catch(function (err) { estado(form, err && err.message === 'completa' ? MENSAJES.completa : MENSAJES.red, 'error'); })
       .then(function () {
         boton.disabled = false;
         boton.removeAttribute('aria-busy');
@@ -455,9 +602,15 @@
     return config && /^[a-f0-9]{6,16}$/.test(config.version || '') ? '?v=' + config.version : '';
   }
 
-  function cargarCssPlantilla(nombre) {
+  function cargarCssPlantilla(nombre, id) {
     return new Promise(function (resolver) {
-      var enlace = document.getElementById('css-plantilla');
+      var enlace = document.getElementById(id || 'css-plantilla');
+      if (!enlace) {
+        var previo = document.getElementById('css-plantilla');
+        enlace = el('link', { rel: 'stylesheet', id: id });
+        if (previo) previo.parentNode.insertBefore(enlace, previo.nextSibling);
+        else document.head.appendChild(enlace);
+      }
       var fin = function () { resolver(); };
       enlace.addEventListener('load', fin);
       enlace.addEventListener('error', fin);
@@ -466,19 +619,41 @@
     });
   }
 
+  function obtenerConfig() {
+    if (!/[?&]vista_previa=1(&|$)/.test(window.location.search) || window.parent === window) return pedirJson(CONFIG_URL);
+    return new Promise(function (resolver) {
+      window.addEventListener('message', function recibir(ev) {
+        if (ev.source !== window.parent || !ev.data || ev.data.tipo !== 'automatik-vista-previa' || typeof ev.data.config !== 'object') return;
+        window.removeEventListener('message', recibir);
+        resolver(Object.assign({}, ev.data.config, { demo: true, exec_url: '', secret: '', disponibilidad_url: '' }));
+      });
+      window.parent.postMessage({ tipo: 'automatik-vista-previa-lista' }, '*');
+    });
+  }
+
   function iniciar() {
-    pedirJson(CONFIG_URL)
+    obtenerConfig()
       .then(function (c) {
         config = c || {};
-        var nombre = PLANTILLAS.indexOf(config.template) !== -1 ? config.template : 'generico';
-        config.template = nombre;
+        var nombre = NOMBRE_PLANTILLA.test(config.template || '') ? config.template : 'generico';
         aplicarBranding(config.branding);
-        return Promise.all([pedirJson('templates/' + nombre + '/template.json' + sufijoVersion()), nombre]);
+        aplicarTema(config.theme);
+        return pedirJson('templates/' + nombre + '/template.json' + sufijoVersion())
+          .catch(function () {
+            nombre = 'generico';
+            return pedirJson('templates/generico/template.json' + sufijoVersion());
+          })
+          .then(function (propia) {
+            if (!propia.base || !NOMBRE_PLANTILLA.test(propia.base)) return [propia, nombre, null];
+            return pedirJson('templates/' + propia.base + '/template.json' + sufijoVersion()).then(function (base) { return [fusionarPlantilla(base, propia), nombre, propia.base]; });
+          });
       })
       .then(function (r) {
         plantilla = r[0];
+        aplicarTextos(config.texts);
         renderizar();
-        return cargarCssPlantilla(r[1]);
+        if (!r[2]) return cargarCssPlantilla(r[1]);
+        return Promise.all([cargarCssPlantilla(r[2]), cargarCssPlantilla(r[1], 'css-sector')]);
       })
       .catch(function () { mostrarErrorGlobal(MENSAJES.sinConfig); })
       .then(function () {

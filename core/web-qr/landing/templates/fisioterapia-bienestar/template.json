@@ -1,0 +1,11 @@
+{
+  "base": "generico",
+  "nombre": "fisioterapia-bienestar",
+  "lema": "Reserva tu sesión y cuéntanos cómo te sientes",
+  "etiqueta": "Sesiones y reseñas",
+  "reservas": {
+    "etiqueta": "Sesiones",
+    "boton": "Reservar sesión",
+    "form_name": "Sesiones"
+  }
+}

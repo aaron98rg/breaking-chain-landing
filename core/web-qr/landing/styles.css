@@ -638,3 +638,7 @@ legend { display: block; width: 100%; padding: 0; margin-bottom: 0.375rem; }
   .pestanas::before { background: Highlight; }
   input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 3px solid Highlight; }
 }
+
+html[data-animacion="ninguna"] *, html[data-animacion="ninguna"] *::before, html[data-animacion="ninguna"] *::after { animation: none !important; transition: none !important; }
+html[data-animacion="reducida"] .calle *, html[data-animacion="reducida"] .nube { animation: none !important; }
+html[data-animacion="reducida"] .calle .luz { opacity: 1; }
