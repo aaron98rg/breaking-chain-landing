@@ -3,40 +3,62 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#F5E6D3">
-  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#F4F1EA">
   <meta name="description" content="Reserva o déjanos tu opinión.">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Reservas y reseñas">
   <meta property="og:description" content="Reserva o déjanos tu opinión.">
   <meta name="robots" content="noindex">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%23D8A39D'/%3E%3Ccircle cx='50' cy='50' r='22' fill='%238C6D62'/%3E%3C/svg%3E">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='50' fill='%2316130F'/%3E%3C/svg%3E">
   <title>Reservas y reseñas</title>
+  <link rel="preload" href="fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="custom.css">
   <link rel="stylesheet" id="css-plantilla" href="">
 </head>
 <body>
-  <main class="tarjeta">
-    <header class="cabecera">
-      <i class="nube n1" aria-hidden="true"></i>
-      <i class="nube n2" aria-hidden="true"></i>
-      <div class="cabecera-texto">
-        <span class="insignia" id="insignia" aria-hidden="true"></span>
+  <header class="cab" id="cab">
+    <div class="cab-fila">
+      <span class="cab-monograma" id="monograma" aria-hidden="true"></span>
+      <div class="cab-texto">
         <h1 id="negocio"></h1>
-        <p class="lema" id="lema"></p>
+        <p class="cab-estado" id="estado" hidden><span class="cab-punto" aria-hidden="true"></span><span id="estado-texto"></span></p>
       </div>
-      <div class="ilustracion" id="ilustracion" aria-hidden="true"></div>
-    </header>
-    <div class="pestanas" role="tablist" id="pestanas" data-activa="0"></div>
-    <div id="paneles"></div>
-    <section id="ticket" class="ticket" hidden></section>
-    <p class="estado error" id="error-global" role="alert" hidden></p>
-    <noscript><p class="estado error">Activa JavaScript para usar este formulario.</p></noscript>
+    </div>
+    <div class="cab-progreso" aria-hidden="true"><i></i></div>
+  </header>
+  <main class="pagina">
+    <div class="intro">
+      <p class="etiqueta" id="etiqueta" hidden></p>
+      <h2 class="titular" id="titular"></h2>
+      <p class="lema" id="lema"></p>
+    </div>
+    <div class="tarjeta" id="tarjeta">
+      <div class="segmentado" role="tablist" id="segmentado" aria-label="¿Qué quieres hacer?"><span class="mv-pildora" aria-hidden="true"></span></div>
+      <div class="vistas" id="vistas">
+        <section class="ticket" id="ticket" hidden tabindex="-1" aria-live="polite" aria-labelledby="ticket-titulo">
+          <div class="ticket-cara">
+            <span class="ticket-sello" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+            <h3 class="ticket-titulo" id="ticket-titulo"></h3>
+            <p class="ticket-resumen"></p>
+          </div>
+          <div class="ticket-corte" aria-hidden="true"></div>
+          <div class="ticket-pie">
+            <p class="ticket-dato"><span>Referencia</span><b class="ticket-ref"></b></p>
+            <p class="ticket-cupon" hidden></p>
+            <p class="ticket-nota"></p>
+            <button type="button" class="ticket-otra"></button>
+          </div>
+        </section>
+      </div>
+    </div>
+    <p class="error-global" id="error-global" role="alert" hidden></p>
+    <noscript><p class="error-global">Activa JavaScript para usar este formulario.</p></noscript>
     <p class="firma" id="firma" hidden><a href="">Hecho con Automatik</a></p>
   </main>
-  <script src="efectos.js"></script>
-  <script src="controles.js"></script>
+  <script src="movimiento.js"></script>
+  <script src="agenda.js"></script>
+  <script src="envio.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

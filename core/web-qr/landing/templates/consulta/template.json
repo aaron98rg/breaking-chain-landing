@@ -1,0 +1,102 @@
+{
+  "familia": "cartel",
+  "titular": "Tu cita,\nsin esperas.",
+  "lema": "Elige día y hora y te confirmamos la cita.",
+  "reservas": {
+    "etiqueta": "Cita",
+    "boton": "Pedir cita",
+    "form_name": "Reserva",
+    "personas": false,
+    "servicio": "Motivo",
+    "campos": [
+      {
+        "name": "Nombre",
+        "label": "Nombre",
+        "type": "text",
+        "required": true,
+        "autocomplete": "name"
+      },
+      {
+        "name": "Email",
+        "label": "Email",
+        "type": "email",
+        "required": true,
+        "autocomplete": "email"
+      },
+      {
+        "name": "Telefono",
+        "label": "Teléfono",
+        "type": "tel",
+        "required": true,
+        "autocomplete": "tel"
+      },
+      {
+        "name": "Fecha",
+        "label": "Día",
+        "type": "date",
+        "required": true
+      },
+      {
+        "name": "Hora",
+        "label": "Hora",
+        "type": "time",
+        "required": true
+      },
+      {
+        "name": "Servicio",
+        "label": "Motivo",
+        "type": "select",
+        "required": false,
+        "opciones_config": "servicios"
+      },
+      {
+        "name": "Notas",
+        "label": "Notas",
+        "type": "textarea",
+        "required": false,
+        "maxlength": 500
+      }
+    ]
+  },
+  "resenas": {
+    "etiqueta": "Reseña",
+    "pregunta": "¿Cómo te atendimos?",
+    "boton": "Enviar reseña",
+    "form_name": "Reseñas",
+    "campos": [
+      {
+        "name": "Nombre",
+        "label": "Nombre",
+        "type": "text",
+        "required": true,
+        "autocomplete": "name"
+      },
+      {
+        "name": "Email",
+        "label": "Email",
+        "type": "email",
+        "required": true,
+        "autocomplete": "email"
+      },
+      {
+        "name": "Valoracion",
+        "label": "Valoración",
+        "type": "rating",
+        "required": true
+      },
+      {
+        "name": "Comentario",
+        "label": "Comentario",
+        "type": "textarea",
+        "required": false,
+        "maxlength": 1000
+      },
+      {
+        "name": "Privado",
+        "label": "Mensaje privado",
+        "type": "checkbox",
+        "payload_label": "Mensaje privado"
+      }
+    ]
+  }
+}

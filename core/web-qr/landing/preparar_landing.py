@@ -11,29 +11,14 @@ import esquema
 
 RAIZ = Path(__file__).resolve().parents[3]
 AQUI = Path(__file__).resolve().parent
-PLANTILLAS = esquema.SECTORES
-ACTIVOS = ("index.html", "efectos.js", "controles.js", "app.js", "styles.css", "custom.css", "templates")
+ACTIVOS = ("index.html", "movimiento.js", "agenda.js", "envio.js", "app.js", "styles.css", "custom.css", "fonts", "templates")
+VERSIONADOS = ("styles.css", "custom.css", "movimiento.js", "agenda.js", "envio.js", "app.js")
 SLUG = re.compile(r"^[a-z0-9][a-z0-9-]{1,40}$")
 ID_FORM = re.compile(r"^[A-Za-z0-9_-]{3,80}$")
-COLOR = re.compile(r"^#[0-9a-fA-F]{3,8}$")
 EXEC = re.compile(r"^https://script\.google\.com/macros/s/[\w-]+/exec$")
 COMERCIAL = AQUI.parent / "commercial"
 SLUG_COMERCIAL = "automatik"
 FORM_CONTACTO_ID = "automatik-contacto"
-DEMOS = {
-    "restaurante": ["Mesa", "Barra", "Terraza"],
-    "bar-cafeteria": ["Mesa", "Barra", "Terraza"],
-    "pasteleria-panaderia": ["Tarta", "Pan por encargo", "Bandeja de dulces"],
-    "peluqueria": ["Corte", "Color", "Peinado"],
-    "barberia": ["Corte", "Barba", "Corte y barba"],
-    "estetica-unas": ["Manicura", "Pedicura", "Tratamiento facial"],
-    "fisioterapia-bienestar": ["Fisioterapia", "Masaje", "Valoración"],
-    "gimnasio-entrenador": ["Clase grupal", "Entrenamiento personal", "Valoración física"],
-    "taller-automocion": ["Revisión", "Cambio de aceite", "Neumáticos", "Diagnosis"],
-    "tienda-local": ["Recogida en tienda", "Encargo"],
-    "clinica-consulta": ["Primera consulta", "Revisión", "Seguimiento"],
-    "generico": [],
-}
 FESTIVOS = json.loads((RAIZ / "core" / "festivos" / "es.json").read_text(encoding="utf-8"))
 
 
@@ -77,9 +62,9 @@ def construir(slug, cliente, env):
     nombre = (cliente.get("nombre") or "").strip()
     if not nombre:
         faltan.append("nombre")
-    plantilla = cliente.get("template") or ""
-    if plantilla not in PLANTILLAS:
-        faltan.append("template (" + "|".join(PLANTILLAS) + ")")
+    plantilla = esquema.resolver_plantilla(cliente.get("template"), cliente.get("sector"))
+    resena = (cliente.get("urls") or {}).get("google_maps_review")
+    resena = resena.strip() if isinstance(resena, str) and resena.strip().startswith("https://") else ""
 
     exec_url = landing.get("exec_url") or variable(env, "APPS_SCRIPT_WEBAPP_URL")
     if not EXEC.match(exec_url or ""):
@@ -102,7 +87,7 @@ def construir(slug, cliente, env):
 
     branding = {}
     for clave, valor in (cliente.get("branding") or {}).items():
-        if clave.startswith("color_") and not COLOR.match(str(valor)):
+        if clave.startswith("color_") and not esquema.COLOR.match(str(valor)):
             faltan.append(f"branding.{clave}")
         else:
             branding[clave] = valor
@@ -115,6 +100,9 @@ def construir(slug, cliente, env):
         "tenant_id": tenant_id,
         "nombre": nombre,
         "template": plantilla,
+        "tenant_template": cliente.get("template") if isinstance(cliente.get("template"), str) else "",
+        "familia": esquema.FAMILIA[plantilla],
+        "google_review_url": resena,
         "branding": branding,
         "sector": sector,
         "whatsapp": cliente.get("urls", {}).get("whatsapp", ""),
@@ -177,7 +165,7 @@ def copiar_activos(destino):
             shutil.copyfile(origen, destino / nombre)
     version = version_activos()
     html = (destino / "index.html").read_text(encoding="utf-8")
-    for recurso in ("styles.css", "custom.css", "efectos.js", "controles.js", "app.js"):
+    for recurso in VERSIONADOS:
         html = html.replace(f'"{recurso}"', f'"{recurso}?v={version}"')
     (destino / "index.html").write_text(html, encoding="utf-8")
 
@@ -301,29 +289,30 @@ def construir_comercial(salida, env):
     if destino.exists():
         shutil.rmtree(destino)
     shutil.copytree(COMERCIAL, destino)
-    version = huella(COMERCIAL)
+    shutil.copy2(AQUI / "movimiento.js", destino / "movimiento.js")
+    version = huella(destino)
     html = (destino / "index.html").read_text(encoding="utf-8")
-    for recurso in ("tokens-automatik.css", "comercial.css", "linky.js", "comercial.js"):
+    for recurso in ("tokens-automatik.css", "comercial.css", "linky.js", "movimiento.js", "comercial.js"):
         html = html.replace(f'"{recurso}"', f'"{recurso}?v={version}"')
     (destino / "index.html").write_text(html, encoding="utf-8")
     publico = {"tenant_id": SLUG_COMERCIAL, "exec_url": exec_url, "secret": clave, "form_id": FORM_CONTACTO_ID}
     (destino / "config.json").write_text(json.dumps(publico, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    for plantilla, servicios in DEMOS.items():
-        demo = {
-            "tenant_id": "demo",
-            "nombre": "Tu negocio",
-            "template": plantilla,
-            "branding": {},
-            "sector": {"servicios": servicios},
-            "whatsapp": "",
-            "exec_url": "",
-            "secret": "",
-            "form_ids": {"reservas": "demo-reservas", "resenas": "demo-resenas"},
-            "version": version_activos(),
-            "comercial_url": "",
-            "demo": True,
-        }
-        escribir(demo, destino / "demo" / plantilla, True)
+    demo = {
+        "tenant_id": "demo",
+        "nombre": "Tu negocio",
+        "template": "mesa",
+        "familia": esquema.FAMILIA["mesa"],
+        "branding": {},
+        "sector": {"servicios": []},
+        "whatsapp": "",
+        "exec_url": "",
+        "secret": "",
+        "form_ids": {"reservas": "demo-reservas", "resenas": "demo-resenas"},
+        "version": version_activos(),
+        "comercial_url": "",
+        "demo": True,
+    }
+    escribir(demo, destino / "vista", True)
     return []
 
 
@@ -348,10 +337,6 @@ def main():
         ruta.write_text(sincronizar_comercial(ruta.read_text(encoding="utf-8")), encoding="utf-8")
         print(f"Sincronizado {ruta}")
         return
-
-    errores_plantillas = [e for n in esquema.SECTORES for e in esquema.validar_experiencia(n, esquema.plantilla_fusionada(n))]
-    if errores_plantillas:
-        sys.exit("Plantillas inválidas: " + "; ".join(errores_plantillas))
 
     env = leer_env(RAIZ / ".env")
 

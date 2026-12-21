@@ -39,6 +39,20 @@
     "clinica-consulta",
     "generico"
   ],
+  "plantilla_por_sector": {
+    "restaurante": "mesa",
+    "bar-cafeteria": "mesa",
+    "pasteleria-panaderia": "mesa",
+    "peluqueria": "mesa",
+    "barberia": "mesa",
+    "estetica-unas": "mesa",
+    "tienda-local": "mesa",
+    "generico": "mesa",
+    "clinica-consulta": "consulta",
+    "fisioterapia-bienestar": "consulta",
+    "gimnasio-entrenador": "pulso",
+    "taller-automocion": "pulso"
+  },
   "planes": {
     "base": {
       "nombre": "Base",

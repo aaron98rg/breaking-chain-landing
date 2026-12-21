@@ -4,9 +4,8 @@ from pathlib import Path
 
 CORE = Path(__file__).resolve().parents[2]
 MATRIX = json.loads((CORE / "plan_matrix.json").read_text(encoding="utf-8"))
-SECTORES = tuple(MATRIX["sectores"])
 ADDONS = tuple(MATRIX["addons"])
-COLOR = re.compile(r"^#[0-9a-fA-F]{3,8}$")
+COLOR = re.compile(r"^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$")
 FUENTE = re.compile(r"^[A-Za-z0-9 -]{1,60}$")
 RADIO = re.compile(r"^([0-9]|[1-3][0-9]|40)px$")
 FECHA = re.compile(r"^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$")
@@ -183,7 +182,7 @@ def _video(vt, errores):
         errores.append("video_template.ai_broll_enabled")
 
 
-TEXTOS = {"lema": 120, "etiqueta": 40, "boton_reservas": 40, "boton_resenas": 40}
+TEXTOS = {"titular": 80, "lema": 120, "etiqueta": 40, "boton_reservas": 40, "boton_resenas": 40, "estado": 60}
 
 
 def validar(cliente):
@@ -229,106 +228,20 @@ def validar(cliente):
     return {"plan": plan, "addons": addons, "sections": visibles, "theme": theme, "forms": forms, "calendar": calendario, "video_template": video, "texts": textos}, errores
 
 
-CONTROLES = ("contador", "chips", "tarjetas", "tira-dias", "tira-horas", "valoracion-deslizable")
-CANONICOS = ("Nombre", "Email", "Telefono", "Fecha", "Hora", "Personas", "Servicio", "Notas", "Valoracion", "Comentario", "Privado")
-TIPOS_EXTRA = ("chips", "texto", "textarea")
-PLANTILLAS = Path(__file__).parent / "templates"
+DISPONIBLES = ("mesa", "consulta", "pulso")
+FAMILIA = {"mesa": "cartel", "estudio": "cartel", "consulta": "cartel", "taller": "consola", "pulso": "consola", "barra": "consola"}
+POR_SECTOR = MATRIX["plantilla_por_sector"]
 
 
-def _leer_plantilla(nombre):
-    return json.loads((PLANTILLAS / nombre / "template.json").read_text(encoding="utf-8"))
-
-
-def plantilla_fusionada(nombre):
-    propia = _leer_plantilla(nombre)
-    if "base" not in propia:
-        return propia
-    salida = _leer_plantilla(propia["base"])
-    for k, v in propia.items():
-        if k == "base":
-            continue
-        if k in ("reservas", "resenas") and isinstance(v, dict):
-            salida[k] = dict(salida.get(k) or {}, **v)
-        else:
-            salida[k] = v
-    return salida
-
-
-def _experiencia(ruta, bloque, errores):
-    exp = bloque.get("experiencia")
-    if exp is None:
-        return
-    if not isinstance(exp, dict):
-        errores.append(ruta)
-        return
-    campos = [c.get("name") for c in bloque.get("campos", []) if isinstance(c, dict)]
-    extras = exp.get("extras", [])
-    nombres_extra = []
-    if not isinstance(extras, list):
-        errores.append(f"{ruta}.extras")
-        extras = []
-    for i, x in enumerate(extras):
-        r = f"{ruta}.extras[{i}]"
-        if not isinstance(x, dict):
-            errores.append(r)
-            continue
-        nombre = x.get("name")
-        nombres_extra.append(nombre)
-        if not isinstance(nombre, str) or not nombre:
-            errores.append(f"{r}.name")
-        elif nombre in CANONICOS:
-            errores.append(f"{r}.name {nombre} es canónico")
-        if not isinstance(x.get("label"), str) or not 1 <= len(x["label"]) <= 40:
-            errores.append(f"{r}.label")
-        if x.get("type") not in TIPOS_EXTRA:
-            errores.append(f"{r}.type")
-        op = x.get("opciones", [])
-        if not isinstance(op, list) or any(not isinstance(o, str) for o in op):
-            errores.append(f"{r}.opciones")
-    pasos = exp.get("pasos", [])
-    if not isinstance(pasos, list):
-        errores.append(f"{ruta}.pasos")
-        pasos = []
-    for i, p in enumerate(pasos):
-        r = f"{ruta}.pasos[{i}]"
-        if not isinstance(p, dict):
-            errores.append(r)
-            continue
-        if not isinstance(p.get("titulo"), str) or not 1 <= len(p["titulo"]) <= 60:
-            errores.append(f"{r}.titulo")
-        lista = p.get("campos")
-        if not isinstance(lista, list):
-            errores.append(f"{r}.campos")
-            continue
-        for c in lista:
-            if c not in campos and c not in nombres_extra:
-                errores.append(f"{r}.campos {c} no existe")
-    controles = exp.get("controles", {})
-    if not isinstance(controles, dict):
-        errores.append(f"{ruta}.controles")
-        controles = {}
-    for campo, control in controles.items():
-        if campo not in campos:
-            errores.append(f"{ruta}.controles.{campo} no existe")
-        if control not in CONTROLES:
-            errores.append(f"{ruta}.controles.{campo} {control} desconocido")
-    if "resumen" in exp and not isinstance(exp["resumen"], bool):
-        errores.append(f"{ruta}.resumen")
-    franjas = exp.get("franjas_defecto", [])
-    if not isinstance(franjas, list) or any(not (isinstance(f, list) and len(f) == 2 and all(HORA.match(str(h)) for h in f) and f[0] < f[1]) for f in franjas):
-        errores.append(f"{ruta}.franjas_defecto")
-    if "paso_min" in exp and not (isinstance(exp["paso_min"], int) and not isinstance(exp["paso_min"], bool) and 5 <= exp["paso_min"] <= 240):
-        errores.append(f"{ruta}.paso_min")
-    if "pregunta" in exp and not (isinstance(exp["pregunta"], str) and len(exp["pregunta"]) <= 80):
-        errores.append(f"{ruta}.pregunta")
-    if "simbolo" in exp and not (isinstance(exp["simbolo"], str) and 1 <= len(exp["simbolo"]) <= 2):
-        errores.append(f"{ruta}.simbolo")
-
-
-def validar_experiencia(nombre, plantilla):
-    errores = []
-    for seccion in ("reservas", "resenas"):
-        bloque = plantilla.get(seccion)
-        if isinstance(bloque, dict):
-            _experiencia(f"{nombre}.{seccion}.experiencia", bloque, errores)
-    return errores
+def resolver_plantilla(template, sector):
+    if isinstance(sector, dict):
+        sector = sector.get("tipo", "")
+    template = template if isinstance(template, str) else ""
+    sector = sector if isinstance(sector, str) else ""
+    if template in DISPONIBLES:
+        return template
+    if template in POR_SECTOR:
+        return POR_SECTOR[template]
+    if sector in POR_SECTOR:
+        return POR_SECTOR[sector]
+    return "mesa"

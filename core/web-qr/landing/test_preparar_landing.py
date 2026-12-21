@@ -1,5 +1,7 @@
 import copy
 import json
+import re
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -81,11 +83,32 @@ class Esquema(unittest.TestCase):
     def test_falta_obligatorio_falla(self):
         roto = copy.deepcopy(cliente("demo-peluqueria"))
         roto["nombre"] = ""
-        roto["template"] = "inexistente"
         faltan = pl.construir("demo-peluqueria", roto, ENV)[1]
         self.assertIn("nombre", faltan)
-        self.assertTrue(any(f.startswith("template") for f in faltan))
         self.assertIn("LANDING_PUBLIC_KEY", pl.construir("demo-peluqueria", cliente("demo-peluqueria"), {"APPS_SCRIPT_WEBAPP_URL": ENV["APPS_SCRIPT_WEBAPP_URL"]})[1])
+
+    def test_plantilla_base_usa_sector_y_construye_mesa(self):
+        base = json.loads((pl.RAIZ / "clientes" / "_plantilla" / "config.json").read_text(encoding="utf-8"))
+        self.assertIn(base["template"], esquema.MATRIX["sectores"])
+        self.assertEqual(pl.construir("plantilla", base, ENV)[0]["template"], "mesa")
+
+    def test_plantilla_resuelta_en_config_publica(self):
+        bc = pl.construir("breaking-chain", cliente("breaking-chain"), ENV)[0]
+        self.assertEqual((bc["template"], bc["familia"], bc["google_review_url"]), ("mesa", "cartel", ""))
+        self.assertEqual(pl.construir("demo-peluqueria", cliente("demo-peluqueria"), ENV)[0]["template"], "mesa")
+        c = copy.deepcopy(cliente("breaking-chain"))
+        c["template"] = "taller-automocion"
+        c["urls"]["google_maps_review"] = "https://g.page/r/abc/review"
+        c["texts"] = {"estado": "Respuesta < 24 h"}
+        publico, faltan = pl.construir("breaking-chain", c, ENV)
+        self.assertEqual(faltan, [])
+        self.assertEqual((publico["template"], publico["familia"]), ("pulso", "consola"))
+        self.assertEqual(publico["google_review_url"], "https://g.page/r/abc/review")
+        self.assertEqual(publico["texts"]["estado"], "Respuesta < 24 h")
+        c["template"] = ["raro"]
+        c["urls"]["google_maps_review"] = "http://g.page/r/abc"
+        publico, faltan = pl.construir("breaking-chain", c, ENV)
+        self.assertEqual((publico["template"], publico["google_review_url"], faltan), ("mesa", "", []))
 
     def test_sin_calendario_no_se_bloquean_fines_de_semana(self):
         publico = pl.construir("breaking-chain", cliente("breaking-chain"), ENV)[0]
@@ -108,19 +131,22 @@ class Esquema(unittest.TestCase):
         self.assertNotIn("1AbCdEfGhIjKlMnOp", texto)
         self.assertNotIn("ADMIN", texto)
 
-    def test_experiencias_de_todas_las_plantillas_son_validas(self):
-        for sector in esquema.SECTORES:
-            self.assertEqual(esquema.validar_experiencia(sector, esquema.plantilla_fusionada(sector)), [], sector)
+    def test_resolver_plantilla_nueva(self):
+        self.assertEqual(esquema.resolver_plantilla("pulso", "restaurante"), "pulso")
 
-    def test_experiencia_invalida_da_errores(self):
-        p = {"reservas": {"campos": [{"name": "Fecha", "type": "date"}], "experiencia": {
-            "pasos": [{"titulo": "x" * 61, "campos": ["Fecha", "Fantasma"]}],
-            "controles": {"Fecha": "ruleta"},
-            "extras": [{"name": "Notas", "label": "Notas", "type": "chips"}],
-            "franjas_defecto": [["25:00", "26:00"]]}}}
-        errores = esquema.validar_experiencia("x", p)
-        for trozo in ("titulo", "Fantasma", "ruleta", "Notas", "franjas_defecto"):
-            self.assertTrue(any(trozo in e for e in errores), trozo)
+    def test_resolver_plantilla_antigua(self):
+        casos = {"restaurante": "mesa", "bar-cafeteria": "mesa", "pasteleria-panaderia": "mesa", "peluqueria": "mesa", "barberia": "mesa", "estetica-unas": "mesa", "tienda-local": "mesa", "generico": "mesa", "clinica-consulta": "consulta", "fisioterapia-bienestar": "consulta", "gimnasio-entrenador": "pulso", "taller-automocion": "pulso"}
+        for viejo, nuevo in casos.items():
+            self.assertEqual(esquema.resolver_plantilla(viejo, ""), nuevo, viejo)
+
+    def test_resolver_plantilla_no_disponible_usa_sector(self):
+        self.assertEqual(esquema.resolver_plantilla("taller", "gimnasio-entrenador"), "pulso")
+        self.assertEqual(esquema.resolver_plantilla("", "clinica-consulta"), "consulta")
+        self.assertEqual(esquema.resolver_plantilla("inventada", ""), "mesa")
+
+    def test_resolver_plantilla_tipos_raros(self):
+        for template, sector in ((["mesa"], ""), ({"a": 1}, {}), ("", ["x"]), ("", {"tipo": ["x"]}), (None, None), (3, 4)):
+            self.assertEqual(esquema.resolver_plantilla(template, sector), "mesa")
 
     def test_matrix_coherente(self):
         m = esquema.MATRIX
@@ -129,15 +155,90 @@ class Esquema(unittest.TestCase):
         self.assertTrue(all(m["planes"]["impulso"]["addons"].values()))
         for alias, destino in m["alias"].items():
             self.assertIn(destino, m["planes"])
+        self.assertEqual(sorted(m["plantilla_por_sector"]), sorted(m["sectores"]))
+        self.assertTrue(set(m["plantilla_por_sector"].values()) <= set(esquema.DISPONIBLES))
 
-    def test_comercial_sincronizado_y_doce_demos(self):
+    def test_comercial_sincronizado_y_vista_compartida(self):
         html = (pl.COMERCIAL / "index.html").read_text(encoding="utf-8")
         self.assertEqual(pl.sincronizar_comercial(html), html)
-        self.assertEqual(set(pl.DEMOS), set(esquema.SECTORES))
-        self.assertEqual(len(esquema.SECTORES), 12)
-        for sector in esquema.SECTORES:
-            self.assertTrue((Path(pl.__file__).parent / "templates" / sector / "template.json").exists(), sector)
+        with tempfile.TemporaryDirectory() as tmp:
+            salida = Path(tmp)
+            self.assertEqual(pl.construir_comercial(salida, ENV), [])
+            self.assertFalse((salida / "automatik" / "demo").exists())
+            self.assertTrue((salida / "automatik" / "movimiento.js").is_file())
+            comercial = (salida / "automatik" / "index.html").read_text(encoding="utf-8")
+            self.assertIn('"movimiento.js?v=', comercial)
+            self.assertLess(comercial.index('"movimiento.js?v='), comercial.index('"comercial.js?v='))
+            for rel in ("index.html", "movimiento.js", "agenda.js", "envio.js", "app.js", "fonts/inter.woff2", "templates/pulso/template.css", "templates/consulta/template.json"):
+                self.assertTrue((salida / "automatik" / "vista" / rel).is_file(), rel)
+            vista = json.loads((salida / "automatik" / "vista" / "config.json").read_text(encoding="utf-8"))
+            self.assertEqual((vista["demo"], vista["nombre"], vista["template"]), (True, "Tu negocio", "mesa"))
+            index = (salida / "automatik" / "vista" / "index.html").read_text(encoding="utf-8")
+            self.assertIn('"movimiento.js?v=', index)
+            self.assertNotIn("controles", index)
+        for viejo in ("restaurante", "generico", "taller-automocion"):
+            self.assertFalse((Path(pl.__file__).parent / "templates" / viejo).exists(), viejo)
 
+    def test_comercial_css_objetivos_y_movimiento_reducido(self):
+        css = (Path(pl.__file__).parent.parent / "commercial" / "comercial.css").read_text(encoding="utf-8")
+        self.assertIn(".boton.compacto { min-height: 48px;", css)
+        estilos = (Path(pl.__file__).parent / "styles.css").read_text(encoding="utf-8")
+        self.assertIn("html:not([data-listo]) .intro, html:not([data-listo]) .tarjeta { visibility: hidden; }", estilos)
+        self.assertIn(".linky-zona { position: relative; display: block; width: 100%; aspect-ratio: 320 / 340;", css)
+        reducido = css[css.index("@media (prefers-reduced-motion: reduce)"):]
+        self.assertIn(".flujo.visible .flujo-punto { animation: none; }", reducido)
+
+    def test_tenant_template_conserva_sector_del_cliente(self):
+        for slug in ("breaking-chain", "demo-peluqueria"):
+            c = cliente(slug)
+            publico = pl.construir(slug, c, ENV)[0]
+            self.assertEqual((publico["template"], publico["tenant_template"]), ("mesa", c["template"]), slug)
+
+    def test_texts_titular(self):
+        self.assertEqual(esquema.validar({"texts": {"titular": "Tu mesa,\nhoy."}})[1], [])
+        self.assertIn("texts.titular", esquema.validar({"texts": {"titular": "x" * 81}})[1])
+
+    def test_colores_solo_rgb_o_rrggbb(self):
+        for bueno in ("#abc", "#A1B2C3"):
+            self.assertEqual(esquema.validar({"theme": {"accent": bueno}})[1], [], bueno)
+            self.assertNotIn("branding.color_acento", pl.construir("breaking-chain", dict(cliente("breaking-chain"), branding={"color_acento": bueno}), ENV)[1])
+        for malo in ("#abcd", "#AABBCCDD", "#12345", "abc"):
+            self.assertIn("theme.accent", esquema.validar({"theme": {"accent": malo}})[1], malo)
+            self.assertIn("branding.color_acento", pl.construir("breaking-chain", dict(cliente("breaking-chain"), branding={"color_acento": malo}), ENV)[1], malo)
+
+    def test_bordes_de_campos_y_pildoras_contraste_3(self):
+        def rgb(h):
+            return [int(h[i:i + 2], 16) / 255 for i in (1, 3, 5)]
+
+        def lum(c):
+            c = [v / 12.92 if v <= 0.03928 else ((v + 0.055) / 1.055) ** 2.4 for v in c]
+            return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]
+
+        def ratio(a, b):
+            x, y = sorted((lum(a), lum(b)), reverse=True)
+            return (x + 0.05) / (y + 0.05)
+
+        def mezcla(a, b, p):
+            return [x * p + y * (1 - p) for x, y in zip(a, b)]
+
+        def tokens(texto):
+            return dict(re.findall(r"(--[a-z-]+):\s*(#[0-9A-Fa-f]{6});", texto))
+
+        aqui = Path(pl.__file__).parent
+        base = tokens((aqui / "styles.css").read_text(encoding="utf-8"))
+        for n in esquema.DISPONIBLES:
+            t = dict(base, **tokens((aqui / "templates" / n / "template.css").read_text(encoding="utf-8")))
+            borde, sup, tinta = rgb(t["--t-borde"]), rgb(t["--t-surface"]), rgb(t["--t-ink"])
+            campo = rgb(t["--t-campo"]) if "--t-campo" in t else mezcla(tinta, sup, 0.025)
+            for fondo in (sup, campo, rgb(t["--t-bg"]), mezcla(tinta, sup, 0.045)):
+                self.assertGreaterEqual(ratio(borde, fondo), 3, n)
+        comercial = tokens((pl.COMERCIAL / "tokens-automatik.css").read_text(encoding="utf-8"))
+        comercial.update(tokens((pl.COMERCIAL / "comercial.css").read_text(encoding="utf-8")))
+        for fondo in ("--surface", "--bg"):
+            self.assertGreaterEqual(ratio(rgb(comercial["--borde-control"]), rgb(comercial[fondo])), 3, fondo)
+        css = (pl.COMERCIAL / "comercial.css").read_text(encoding="utf-8")
+        self.assertIn("solid var(--borde-control); border-radius: var(--radius-pill)", css)
+        self.assertIn("border: var(--line-thin) solid var(--borde-control); border-radius: var(--radius-md); background: var(--surface); color: var(--ink); font: var(--weight-regular)", css)
 
 if __name__ == "__main__":
     unittest.main()

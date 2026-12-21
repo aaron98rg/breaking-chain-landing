@@ -2,7 +2,7 @@
   'use strict';
 
   var MENSAJES = {
-    ok: '¡Recibido! Te escribimos en menos de 24 horas laborables.',
+    ok: 'Te escribimos en menos de 24 horas laborables.',
     duplicado: 'Ya teníamos tu mensaje. Te escribimos pronto.',
     invalido: 'Revisa los campos marcados.',
     red: 'No se pudo enviar. Inténtalo de nuevo.',
@@ -22,6 +22,7 @@
   var config = null;
   var mascotas = { hero: null, form: null };
   var responseId = nuevoId();
+  var M = window.AutomatikMovimiento || null;
 
   function nuevoId() {
     var base = window.crypto && typeof window.crypto.randomUUID === 'function'
@@ -63,33 +64,54 @@
     };
   }
 
+  function caja(control) {
+    return control.closest('[data-campo]');
+  }
+
+  function grupoPlan() {
+    return document.getElementById('pildoras-plan');
+  }
+
+  function pildoras() {
+    return Array.prototype.slice.call(grupoPlan().querySelectorAll('[role="radio"]'));
+  }
+
   function errorCampo(control, texto) {
     var id = 'err-' + control.name;
     var nodo = document.getElementById(id);
+    var c = caja(control);
+    var descrito = control.name === 'Plan' ? grupoPlan() : control;
+    var lleno = control.type === 'checkbox' ? control.checked : String(control.value || '').trim();
     control.setAttribute('aria-invalid', texto ? 'true' : 'false');
+    if (descrito !== control) descrito.setAttribute('aria-invalid', texto ? 'true' : 'false');
+    if (texto) c.setAttribute('data-estado', 'error');
+    else if (lleno) c.setAttribute('data-estado', 'ok');
+    else c.removeAttribute('data-estado');
     if (!texto) {
       if (nodo) nodo.remove();
-      control.removeAttribute('aria-describedby');
+      descrito.removeAttribute('aria-describedby');
+      if (control.form && control.form.querySelector('.estado').textContent === MENSAJES.invalido && !control.form.querySelector('[aria-invalid="true"]')) estado(control.form, '', '');
       return;
     }
     if (!nodo) {
       nodo = document.createElement('span');
       nodo.id = id;
       nodo.className = 'error-campo';
-      if (control.type === 'checkbox') control.parentElement.appendChild(nodo);
-      else control.insertAdjacentElement('afterend', nodo);
+      c.appendChild(nodo);
     }
     nodo.textContent = texto;
-    control.setAttribute('aria-describedby', id);
+    descrito.setAttribute('aria-describedby', id);
+  }
+
+  function mensajeCampo(control) {
+    if (control.type === 'checkbox') return control.required && !control.checked ? 'Debes aceptar la política de privacidad' : '';
+    if (control.name === 'Plan') return control.value ? '' : 'Elige un plan';
+    var valor = String(control.value || '').trim();
+    return control.required && !valor ? 'Campo obligatorio' : valor && !control.checkValidity() ? 'Formato no válido' : '';
   }
 
   function validarCampo(control) {
-    if (control.type === 'checkbox') {
-      errorCampo(control, control.required && !control.checked ? 'Debes aceptar la política de privacidad' : '');
-      return !(control.required && !control.checked);
-    }
-    var valor = String(control.value || '').trim();
-    var texto = control.required && !valor ? 'Campo obligatorio' : valor && !control.checkValidity() ? 'Formato no válido' : '';
+    var texto = mensajeCampo(control);
     errorCampo(control, texto);
     return !texto;
   }
@@ -102,36 +124,88 @@
 
   function limpiar(form) {
     form.reset();
-    Array.prototype.forEach.call(form.querySelectorAll('[aria-invalid]'), function (c) { errorCampo(c, ''); c.removeAttribute('aria-invalid'); });
+    Array.prototype.forEach.call(form.querySelectorAll('[aria-invalid]'), function (c) { if (c.name) errorCampo(c, ''); c.removeAttribute('aria-invalid'); });
+    Array.prototype.forEach.call(form.querySelectorAll('[data-estado]'), function (c) { c.removeAttribute('data-estado'); });
+    sincronizarPlan(form);
   }
 
   function controles(form) {
     return CAMPOS.map(function (c) { return form.elements[c[0]]; }).concat(form.elements.Privacidad);
   }
 
+  function enfocar(control) {
+    if (control.name !== 'Plan') return control.focus();
+    var l = pildoras();
+    var marcada = l.filter(function (b) { return b.getAttribute('aria-checked') === 'true'; })[0];
+    (marcada || l[0]).focus();
+  }
+
+  function sacudir() {
+    var cuerpo = document.getElementById('form-cuerpo');
+    cuerpo.classList.remove('sacude');
+    void cuerpo.offsetWidth;
+    cuerpo.classList.add('sacude');
+    setTimeout(function () { cuerpo.classList.remove('sacude'); }, 400 * (M ? M.factor() : 1));
+  }
+
+  function cambiarVista(form, sale, entra) {
+    function cambio() {
+      sale.hidden = true;
+      entra.hidden = false;
+    }
+    if (!M) {
+      cambio();
+      return Promise.resolve();
+    }
+    return M.crossfade(sale, entra, function () { M.altura(form, cambio); });
+  }
+
+  function mostrarTicket(form, id, plan, texto) {
+    var t = document.getElementById('ticket-contacto');
+    t.querySelector('.ticket-resumen').textContent = texto;
+    t.querySelector('.ticket-ref').textContent = id.replace(/^test-/, '').slice(0, 6).toUpperCase();
+    t.querySelector('.ticket-plan').textContent = plan || 'Sin elegir';
+    estado(form, '', '');
+    limpiar(form);
+    cambiarVista(form, document.getElementById('form-cuerpo'), t).then(function () { t.focus({ preventScroll: true }); });
+  }
+
+  function volverAlFormulario(form) {
+    var t = document.getElementById('ticket-contacto');
+    if (t.hidden) return;
+    cambiarVista(form, t, document.getElementById('form-cuerpo')).then(function () { form.elements.Nombre.focus({ preventScroll: true }); });
+  }
+
+  function ocupado(boton, si) {
+    boton.disabled = si;
+    if (si) boton.setAttribute('aria-busy', 'true');
+    else boton.removeAttribute('aria-busy');
+  }
+
   function enviar(form) {
     var boton = form.querySelector('button[type="submit"]');
+    if (boton.disabled) return;
     if (form.elements.Web.value) {
-      estado(form, MENSAJES.ok, 'ok');
-      limpiar(form);
+      mostrarTicket(form, responseId, form.elements.Plan.value, MENSAJES.ok);
       return;
     }
     var invalidos = controles(form).filter(function (c) { return !validarCampo(c); });
     if (invalidos.length) {
       estado(form, MENSAJES.invalido, 'error');
       reaccion('error', 'Falta algún dato.');
-      invalidos[0].focus();
+      sacudir();
+      enfocar(invalidos[0]);
       return;
     }
     var url = endpoint();
     if (!url) {
       estado(form, MENSAJES.sinConfig, 'error');
+      reaccion('error');
       return;
     }
     var valores = {};
     CAMPOS.forEach(function (c) { valores[c[0]] = String(form.elements[c[0]].value || '').trim(); });
-    boton.disabled = true;
-    boton.setAttribute('aria-busy', 'true');
+    ocupado(boton, true);
     estado(form, 'Enviando…', '');
     var corte = typeof AbortController === 'function' ? new AbortController() : null;
     var limite = setTimeout(function () { if (corte) corte.abort(); }, ESPERA_ENVIO);
@@ -139,42 +213,89 @@
       .then(function (r) { if (!r.ok) throw new Error('http ' + r.status); return r.json(); })
       .then(function (res) {
         if (!res || !res.ok || res.ignorado) throw new Error('rechazado');
-        estado(form, res.duplicado ? MENSAJES.duplicado : MENSAJES.ok, 'ok');
-        reaccion('ok', 'Recibido.');
-        limpiar(form);
+        var id = responseId;
         responseId = nuevoId();
+        mostrarTicket(form, id, valores.Plan, res.duplicado ? MENSAJES.duplicado : MENSAJES.ok);
+        reaccion('ok', 'Recibido.');
       })
       .catch(function () {
         estado(form, MENSAJES.red, 'error');
         reaccion('error');
+        sacudir();
       })
       .then(function () {
         clearTimeout(limite);
-        boton.disabled = false;
-        boton.removeAttribute('aria-busy');
+        ocupado(boton, false);
       });
+  }
+
+  function sincronizarPlan(form) {
+    var valor = form.elements.Plan.value;
+    pildoras().forEach(function (b, i) {
+      var si = b.getAttribute('data-valor') === valor;
+      b.setAttribute('aria-checked', si ? 'true' : 'false');
+      b.tabIndex = si || (!valor && i === 0) ? 0 : -1;
+    });
   }
 
   function elegirPlan(form, nombre) {
     var buscado = String(nombre || '').trim().toLowerCase();
-    var opcion = Array.prototype.find.call(form.elements.Plan.options, function (o) { return o.value && o.value.toLowerCase() === buscado; });
+    var opcion = Array.prototype.filter.call(form.elements.Plan.options, function (o) { return o.value && o.value.toLowerCase() === buscado; })[0];
     if (!opcion) return;
     form.elements.Plan.value = opcion.value;
+    sincronizarPlan(form);
     errorCampo(form.elements.Plan, '');
+  }
+
+  function crearPildoras(form) {
+    var grupo = grupoPlan();
+    Array.prototype.forEach.call(form.elements.Plan.options, function (o) {
+      if (!o.value) return;
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'pildora';
+      b.setAttribute('role', 'radio');
+      b.setAttribute('data-valor', o.value);
+      b.textContent = o.value;
+      grupo.appendChild(b);
+    });
+    grupo.addEventListener('click', function (ev) {
+      var b = ev.target.closest('[role="radio"]');
+      if (b) elegirPlan(form, b.getAttribute('data-valor'));
+    });
+    grupo.addEventListener('keydown', function (ev) {
+      var l = pildoras();
+      var i = l.indexOf(ev.target);
+      var paso = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[ev.key];
+      var destino = ev.key === 'Home' ? 0 : ev.key === 'End' ? l.length - 1 : paso ? (i + paso + l.length) % l.length : -1;
+      if (i < 0 || destino < 0) return;
+      ev.preventDefault();
+      elegirPlan(form, l[destino].getAttribute('data-valor'));
+      l[destino].focus();
+    });
+    form.elements.Plan.addEventListener('change', function () { sincronizarPlan(form); });
+    sincronizarPlan(form);
+    if (M) M.lupa(grupo, '.pildora');
   }
 
   function elegirPlantilla(selector) {
     var nombre = selector.value;
     var marco = document.getElementById('movil');
     var demo = document.getElementById('demo');
-    var ruta = 'demo/' + nombre + '/';
+    var ruta = 'vista/?vista_previa=1&plantilla=' + nombre;
     if (!/^[a-z-]+$/.test(nombre) || demo.getAttribute('src') === ruta) return;
     marco.setAttribute('data-cargando', '');
     clearTimeout(elegirPlantilla.espera);
     elegirPlantilla.espera = setTimeout(function () { marco.removeAttribute('data-cargando'); }, ESPERA_DEMO);
     demo.title = 'Vista previa de la plantilla ' + selector.options[selector.selectedIndex].text;
     demo.setAttribute('src', ruta);
-    document.getElementById('abrir-demo').setAttribute('href', ruta);
+  }
+
+  function responderVista(ev) {
+    var demo = document.getElementById('demo');
+    var nombre = document.getElementById('plantilla').value;
+    if (!demo || ev.source !== demo.contentWindow || ev.origin !== window.location.origin || !ev.data || ev.data.tipo !== 'automatik-vista-previa-lista' || !/^[a-z-]+$/.test(nombre)) return;
+    demo.contentWindow.postMessage({ tipo: 'automatik-vista-previa', config: { nombre: 'Tu negocio', template: nombre } }, window.location.origin);
   }
 
   function reaccion(tipo, texto) {
@@ -212,7 +333,7 @@
           n.style.setProperty('--py', (ev.clientY - r.top).toFixed(0) + 'px');
         });
       });
-      Array.prototype.forEach.call(document.querySelectorAll('.boton.primario'), function (b) {
+      Array.prototype.forEach.call(document.querySelectorAll('.boton.primario:not(.enviar)'), function (b) {
         b.addEventListener('pointermove', function (ev) {
           var r = b.getBoundingClientRect();
           b.style.setProperty('--mx', ((ev.clientX - r.left - r.width / 2) * 0.18).toFixed(1) + 'px');
@@ -303,20 +424,33 @@
       ev.preventDefault();
       enviar(form);
     });
+    crearPildoras(form);
     controles(form).forEach(function (control) {
+      if (control.name === 'Plan') return;
       control.addEventListener('blur', function () { if (control.value && control.type !== 'checkbox') validarCampo(control); });
-      control.addEventListener(control.type === 'checkbox' ? 'change' : 'input', function () { if (control.getAttribute('aria-invalid') === 'true') validarCampo(control); });
+      control.addEventListener(control.type === 'checkbox' ? 'change' : 'input', function () {
+        if (control.getAttribute('aria-invalid') === 'true' || !mensajeCampo(control)) validarCampo(control);
+        else caja(control).removeAttribute('data-estado');
+      });
     });
+    var ticket = document.getElementById('ticket-contacto');
+    ticket.querySelector('.ticket-otra').addEventListener('click', function () { volverAlFormulario(form); });
+    ticket.addEventListener('keydown', function (ev) { if (ev.key === 'Escape') volverAlFormulario(form); });
     Array.prototype.forEach.call(document.querySelectorAll('[data-plan]'), function (a) {
       a.addEventListener('click', function () {
+        volverAlFormulario(form);
         elegirPlan(form, a.dataset.plan);
         setTimeout(function () { form.elements.Nombre.focus({ preventScroll: true }); }, 0);
       });
     });
     var planUrl = new URLSearchParams(window.location.search).get('plan');
-    if (planUrl) elegirPlan(form, planUrl);
-    var sector = document.getElementById('sector');
-    sector.addEventListener('change', function () { elegirPlantilla(sector); });
+    if (planUrl) {
+      elegirPlan(form, planUrl);
+      form.elements.Nombre.focus();
+    }
+    var selector = document.getElementById('plantilla');
+    selector.addEventListener('change', function () { elegirPlantilla(selector); });
+    window.addEventListener('message', responderVista);
     document.getElementById('demo').addEventListener('load', function () { document.getElementById('movil').removeAttribute('data-cargando'); });
     fetch('config.json', { cache: 'no-store' })
       .then(function (r) { if (!r.ok) throw new Error('http'); return r.json(); })

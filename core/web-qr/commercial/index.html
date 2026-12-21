@@ -135,27 +135,17 @@
         <div class="plantillas-texto">
           <p class="mono-label etiqueta revela">Plantillas</p>
           <h2 id="t-plantillas" class="revela">Lo que ve tu cliente al escanear.</h2>
-          <p class="revela">Cada sector tiene su plantilla. Elige una y prueba el formulario: es una demo y no se guarda nada.</p>
-          <label class="selector revela"><span>Sector</span>
-            <select id="sector" aria-controls="movil">
-              <option value="restaurante" selected>Restaurante</option>
-              <option value="bar-cafeteria">Bar y cafetería</option>
-              <option value="pasteleria-panaderia">Pastelería y panadería</option>
-              <option value="peluqueria">Peluquería</option>
-              <option value="barberia">Barbería</option>
-              <option value="estetica-unas">Estética y uñas</option>
-              <option value="fisioterapia-bienestar">Fisioterapia y bienestar</option>
-              <option value="gimnasio-entrenador">Gimnasio y entrenador</option>
-              <option value="taller-automocion">Taller de automoción</option>
-              <option value="tienda-local">Tienda local</option>
-              <option value="clinica-consulta">Clínica y consulta</option>
-              <option value="generico">Otro comercio</option>
+          <p class="revela">Elige una plantilla y prueba el formulario: es una demo y no se guarda nada.</p>
+          <label class="selector revela"><span>Plantilla</span>
+            <select id="plantilla" aria-controls="movil">
+              <option value="mesa" selected>Mesa</option>
+              <option value="consulta">Consulta</option>
+              <option value="pulso">Pulso</option>
             </select>
           </label>
-          <p class="revela"><a class="enlace" id="abrir-demo" href="demo/restaurante/" target="_blank" rel="noopener">Abrir demo completa</a></p>
         </div>
         <div class="movil revela" id="movil">
-          <iframe id="demo" title="Vista previa de la plantilla Restaurante" src="demo/restaurante/" loading="lazy"></iframe>
+          <iframe id="demo" title="Vista previa de la plantilla Mesa" src="vista/" loading="lazy"></iframe>
         </div>
       </div>
     </section>
@@ -183,25 +173,44 @@
           <h2 id="t-contacto" class="revela">Cuéntanos qué negocio tienes.</h2>
           <p class="revela">Te respondemos por email con una propuesta concreta para tu caso.</p>
         </div>
-        <form id="form-contacto" class="revela" novalidate>
-          <div class="trampa" aria-hidden="true"><label>No rellenar<input type="text" name="Web" tabindex="-1" autocomplete="off"></label></div>
-          <div class="fila">
-            <label class="campo"><span>Nombre</span><input name="Nombre" required autocomplete="name" maxlength="120" placeholder="Tu nombre"></label>
-            <label class="campo"><span>Email</span><input name="Email" type="email" required autocomplete="email" inputmode="email" spellcheck="false" placeholder="nombre@correo.com"></label>
+        <form id="form-contacto" class="revela" novalidate aria-labelledby="t-contacto">
+          <div class="form-cab">
+            <span class="form-monograma" aria-hidden="true">A</span>
+            <div class="form-cab-texto"><p class="form-cab-nombre brand-wordmark">Automatik</p><p class="form-cab-estado"><span class="form-cab-punto" aria-hidden="true"></span>Respuesta &lt; 24 h</p></div>
           </div>
-          <div class="fila">
-            <label class="campo"><span>Teléfono <em>opcional</em></span><input name="Telefono" type="tel" autocomplete="tel" inputmode="tel" pattern="\+?[0-9 ]{9,17}" title="Solo números, espacios y un + inicial" placeholder="600 000 000"></label>
-            <label class="campo"><span>Negocio</span><input name="Negocio" required autocomplete="organization" maxlength="120" placeholder="Bar, peluquería, tienda…"></label>
+          <div class="form-cuerpo" id="form-cuerpo">
+            <div class="trampa" aria-hidden="true"><label>No rellenar<input type="text" name="Web" tabindex="-1" autocomplete="off"></label></div>
+            <div class="fila">
+              <div class="campo" data-campo="Nombre"><input id="c-Nombre" name="Nombre" required autocomplete="name" maxlength="120" placeholder="Tu nombre"><label for="c-Nombre">Nombre</label><svg class="campo-check" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+              <div class="campo" data-campo="Email"><input id="c-Email" name="Email" type="email" required autocomplete="email" inputmode="email" spellcheck="false" maxlength="160" placeholder="nombre@correo.com"><label for="c-Email">Email</label><svg class="campo-check" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+            </div>
+            <div class="fila">
+              <div class="campo" data-campo="Telefono"><input id="c-Telefono" name="Telefono" type="tel" autocomplete="tel" inputmode="tel" pattern="[0-9 +\(\)\-]{9,20}" title="Solo números, espacios, +, paréntesis y guiones" placeholder="600 000 000"><label for="c-Telefono">Teléfono · opcional</label><svg class="campo-check" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+              <div class="campo" data-campo="Negocio"><input id="c-Negocio" name="Negocio" required autocomplete="organization" maxlength="120" placeholder="Bar, peluquería, tienda…"><label for="c-Negocio">Negocio</label><svg class="campo-check" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+            </div>
+            <div class="grupo-plan" data-campo="Plan">
+              <p class="grupo-k" id="k-plan">Plan</p>
+              <div class="pildoras" role="radiogroup" aria-labelledby="k-plan" id="pildoras-plan"></div>
+              <select name="Plan" required class="plan-nativo" tabindex="-1" aria-hidden="true">
+                <option value="">Elige un plan</option><!-- generado:opciones-plan --><option>Base</option><option>Pro</option><option>Impulso</option><option>A medida</option><option>No lo sé</option><!-- /generado:opciones-plan -->
+              </select>
+            </div>
+            <div class="campo" data-campo="Mensaje"><textarea id="c-Mensaje" name="Mensaje" rows="4" maxlength="2000" placeholder="¿Qué te gustaría automatizar?"></textarea><label for="c-Mensaje">Mensaje · opcional</label><svg class="campo-check" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+            <label class="aceptar" data-campo="Privacidad"><input type="checkbox" name="Privacidad" required><span>He leído y acepto la <a href="privacidad.html" target="_blank" rel="noopener">política de privacidad</a>.</span></label>
+            <button type="submit" class="boton primario enviar"><span class="enviar-texto">Enviar</span><span class="enviar-carga" aria-hidden="true"><i></i><i></i><i></i></span></button>
+            <p class="estado" role="status" aria-live="polite"></p>
           </div>
-          <label class="campo"><span>Plan</span>
-            <select name="Plan" required>
-              <option value="">Elige un plan</option><!-- generado:opciones-plan --><option>Base</option><option>Pro</option><option>Impulso</option><option>A medida</option><option>No lo sé</option><!-- /generado:opciones-plan -->
-            </select>
-          </label>
-          <label class="campo"><span>Mensaje <em>opcional</em></span><textarea name="Mensaje" rows="4" maxlength="2000" placeholder="¿Qué te gustaría automatizar?"></textarea></label>
-          <label class="aceptar"><input type="checkbox" name="Privacidad" required><span>He leído y acepto la <a href="privacidad.html" target="_blank" rel="noopener">política de privacidad</a>.</span></label>
-          <button type="submit" class="boton primario">Enviar</button>
-          <p class="estado" role="status" aria-live="polite"></p>
+          <div class="ticket" id="ticket-contacto" hidden tabindex="-1" aria-live="polite" aria-labelledby="ticket-titulo">
+            <span class="ticket-sello" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+            <p class="ticket-titulo" id="ticket-titulo">Mensaje recibido</p>
+            <p class="ticket-resumen"></p>
+            <div class="ticket-corte" aria-hidden="true"></div>
+            <dl class="ticket-pie">
+              <div class="ticket-dato"><dt>Referencia</dt><dd class="ticket-ref tabular"></dd></div>
+              <div class="ticket-dato"><dt>Plan</dt><dd class="ticket-plan"></dd></div>
+            </dl>
+            <button type="button" class="boton ticket-otra">Enviar otro mensaje</button>
+          </div>
         </form>
       </div>
     </section>
@@ -215,6 +224,7 @@
     </div>
   </footer>
   <script src="linky.js"></script>
+  <script src="movimiento.js"></script>
   <script src="comercial.js"></script>
 </body>
 </html>

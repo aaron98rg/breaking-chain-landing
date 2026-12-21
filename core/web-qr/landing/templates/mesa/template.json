@@ -1,66 +1,76 @@
 {
-  "cabecera": true,
-  "lema": "¿Qué quieres hacer hoy?",
+  "familia": "cartel",
+  "titular": "Tu mesa,\nesta noche.",
+  "lema": "Elige y te confirmamos al momento.",
   "reservas": {
-    "etiqueta": "Reservas",
+    "etiqueta": "Reserva",
     "boton": "Reservar",
-    "form_name": "Reservas",
+    "form_name": "Reserva",
+    "personas": true,
+    "servicio": "Servicio",
+    "servicio_por_sector": {
+      "restaurante": "Zona",
+      "bar-cafeteria": "Zona"
+    },
     "campos": [
       {
         "name": "Nombre",
         "label": "Nombre",
         "type": "text",
         "required": true,
-        "autocomplete": "name",
-        "autocapitalize": "words",
-        "enterkeyhint": "next",
-        "placeholder": "Tu nombre"
+        "autocomplete": "name"
       },
       {
         "name": "Email",
         "label": "Email",
         "type": "email",
         "required": true,
-        "autocomplete": "email",
-        "enterkeyhint": "next",
-        "placeholder": "nombre@correo.com"
+        "autocomplete": "email"
       },
       {
         "name": "Telefono",
         "label": "Teléfono",
         "type": "tel",
         "required": true,
-        "autocomplete": "tel",
-        "enterkeyhint": "next",
-        "placeholder": "600 000 000"
+        "autocomplete": "tel"
       },
       {
         "name": "Fecha",
-        "label": "Fecha",
+        "label": "Día",
         "type": "date",
-        "required": true,
-        "grupo": "cuando",
-        "min_hoy": true
+        "required": true
       },
       {
         "name": "Hora",
         "label": "Hora",
         "type": "time",
-        "required": true,
-        "grupo": "cuando"
+        "required": true
+      },
+      {
+        "name": "Personas",
+        "label": "Personas",
+        "type": "number",
+        "required": true
+      },
+      {
+        "name": "Servicio",
+        "label": "Servicio",
+        "type": "select",
+        "required": false,
+        "opciones_config": "servicios"
       },
       {
         "name": "Notas",
         "label": "Notas",
         "type": "textarea",
-        "rows": 3,
-        "maxlength": 500,
-        "placeholder": "Opcional"
+        "required": false,
+        "maxlength": 500
       }
     ]
   },
   "resenas": {
-    "etiqueta": "Reseñas",
+    "etiqueta": "Reseña",
+    "pregunta": "¿Qué tal la visita?",
     "boton": "Enviar reseña",
     "form_name": "Reseñas",
     "campos": [
@@ -69,19 +79,14 @@
         "label": "Nombre",
         "type": "text",
         "required": true,
-        "autocomplete": "name",
-        "autocapitalize": "words",
-        "enterkeyhint": "next",
-        "placeholder": "Tu nombre"
+        "autocomplete": "name"
       },
       {
         "name": "Email",
         "label": "Email",
         "type": "email",
         "required": true,
-        "autocomplete": "email",
-        "enterkeyhint": "next",
-        "placeholder": "nombre@correo.com"
+        "autocomplete": "email"
       },
       {
         "name": "Valoracion",
@@ -93,19 +98,15 @@
         "name": "Comentario",
         "label": "Comentario",
         "type": "textarea",
-        "rows": 4,
-        "maxlength": 1000,
-        "placeholder": "Cuéntanos qué tal fue"
+        "required": false,
+        "maxlength": 1000
       },
       {
         "name": "Privado",
         "label": "Mensaje privado",
         "type": "checkbox",
-        "payload_label": "Mensaje privado",
-        "ayuda": "Solo lo lee el negocio. No se publica."
+        "payload_label": "Mensaje privado"
       }
     ]
-  },
-  "nombre": "generico",
-  "etiqueta": "Reservas y reseñas"
+  }
 }
