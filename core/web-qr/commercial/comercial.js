@@ -109,7 +109,7 @@
     var invalidos = CAMPOS.map(function (c) { return form.elements[c[0]]; }).filter(function (c) { return !validarCampo(c); });
     if (invalidos.length) {
       estado(form, MENSAJES.invalido, 'error');
-      reaccion('error', 'Falta algo por rellenar.');
+      reaccion('error', 'Falta algún dato.');
       invalidos[0].focus();
       return;
     }
@@ -128,7 +128,7 @@
       .then(function (res) {
         if (!res || !res.ok || res.ignorado) throw new Error('rechazado');
         estado(form, res.duplicado ? MENSAJES.duplicado : MENSAJES.ok, 'ok');
-        reaccion('ok', '¡Recibido!');
+        reaccion('ok', 'Recibido.');
         limpiar(form);
         responseId = nuevoId();
       })
@@ -170,10 +170,10 @@
     mascotas.hero = window.Linky.crear(document.getElementById('linky-hero'), {
       interactivo: true,
       bocadillo: document.getElementById('bocadillo-hero'),
-      frases: ['¡Hola! Soy Linky.', 'Escaneas, reservas y listo.', 'Las reseñas privadas solo te llegan a ti.', '¿Probamos una plantilla?', 'Me encanta que me toquen.']
+      frases: ['Soy Linky. Conecto tu QR con tu agenda.', 'Cada reserva entra sola en tu hoja.', 'Las opiniones privadas te llegan solo a ti.', 'Sin apps: tu cliente solo escanea.', 'Prueba una plantilla más abajo.']
     });
     mascotas.form = window.Linky.crear(document.getElementById('linky-form'), {});
-    if (mascotas.hero) setTimeout(function () { mascotas.hero.decir('¡Hola! Tócame.', 3200); }, 900);
+    if (mascotas.hero) setTimeout(function () { mascotas.hero.decir('Hola, soy Linky.', 3200); }, 900);
     var form = document.getElementById('form-contacto');
     form.addEventListener('focusin', function (ev) {
       if (!mascotas.form || !ev.target.getBoundingClientRect) return;
@@ -186,19 +186,11 @@
   function iniciarMovimiento() {
     var finos = window.matchMedia && window.matchMedia('(pointer: fine)').matches;
     if (finos) {
-      Array.prototype.forEach.call(document.querySelectorAll('.plan, .movil'), function (n) {
+      Array.prototype.forEach.call(document.querySelectorAll('.plan'), function (n) {
         n.addEventListener('pointermove', function (ev) {
           var r = n.getBoundingClientRect();
-          var x = (ev.clientX - r.left) / r.width - 0.5;
-          var y = (ev.clientY - r.top) / r.height - 0.5;
-          n.style.setProperty('--rx', (-y * 5).toFixed(2) + 'deg');
-          n.style.setProperty('--ry', (x * 6).toFixed(2) + 'deg');
-          n.setAttribute('data-inclinado', '');
-        });
-        n.addEventListener('pointerleave', function () {
-          n.style.removeProperty('--rx');
-          n.style.removeProperty('--ry');
-          n.removeAttribute('data-inclinado');
+          n.style.setProperty('--px', (ev.clientX - r.left).toFixed(0) + 'px');
+          n.style.setProperty('--py', (ev.clientY - r.top).toFixed(0) + 'px');
         });
       });
       Array.prototype.forEach.call(document.querySelectorAll('.boton.primario'), function (b) {
@@ -230,16 +222,55 @@
         entradas.forEach(function (e) {
           if (!e.isIntersecting) return;
           e.target.classList.add('visible');
+          Array.prototype.forEach.call(e.target.querySelectorAll(':scope > .recorte'), function (h) { h.classList.add('visible'); });
           io.unobserve(e.target);
         });
       }, { threshold: 0.15, rootMargin: '0px 0px -8% 0px' });
-      nodos.forEach(function (n) { io.observe(n); });
+      nodos.forEach(function (n) { io.observe(n.classList.contains('recorte') ? n.parentElement : n); });
     }
     iniciarMovimiento();
   }
 
+  var FEED = [
+    ['Nueva reserva', 'Mesa para 4', 'Sáb · 21:00', 'Guardada en Reservas'],
+    ['Opinión privada', 'Sugerencia', 'Hace 1 min', 'Solo la ves tú'],
+    ['Cupón generado', 'BC-7F2K', 'Próxima visita', 'Enviado por email'],
+    ['Cita confirmada', 'Corte y color', 'Mar · 10:30', 'Aviso enviado'],
+    ['Vídeo listo', 'Reel 9:16', '0:24', 'Pendiente de aprobación']
+  ];
+
+  function tarjetaFeed(d) {
+    var t = document.createElement('div');
+    t.className = 'aviso-demo';
+    t.innerHTML = '<p class="mono-label"></p><p class="aviso-linea"><strong></strong><span></span></p><p class="aviso-pie"></p>';
+    t.querySelector('.mono-label').textContent = d[0];
+    t.querySelector('strong').textContent = d[1];
+    t.querySelector('.aviso-linea span').textContent = d[2];
+    t.querySelector('.aviso-pie').textContent = d[3];
+    return t;
+  }
+
+  function iniciarFeed() {
+    var feed = document.getElementById('feed');
+    if (!feed || (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
+    var i = 1;
+    setInterval(function () {
+      if (document.visibilityState !== 'visible') return;
+      var nueva = tarjetaFeed(FEED[i++ % FEED.length]);
+      nueva.setAttribute('data-n', '-1');
+      feed.appendChild(nueva);
+      nueva.getBoundingClientRect();
+      Array.prototype.forEach.call(feed.children, function (t) {
+        var n = Number(t.getAttribute('data-n')) + 1;
+        t.setAttribute('data-n', String(n));
+        if (n > 2) setTimeout(function () { t.remove(); }, 600);
+      });
+    }, 2800);
+  }
+
   function iniciar() {
     crearMascotas();
+    iniciarFeed();
     animar();
     var form = document.getElementById('form-contacto');
     form.addEventListener('submit', function (ev) {

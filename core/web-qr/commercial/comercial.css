@@ -1,4 +1,4 @@
-:root { --mascota-mejilla: #F4B0A7; --mascota-punta: #8CC5AC; }
+:root { --mascota-punta: #8CC5AC; }
 
 html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; scroll-padding-top: 4.5rem; }
 @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
@@ -35,7 +35,9 @@ a { color: inherit; }
 .seccion h2 { font-size: var(--text-3xl); max-width: 22ch; }
 .etiqueta { display: block; margin-bottom: var(--space-4); color: var(--accent); font-size: var(--text-xs); text-transform: uppercase; letter-spacing: 0.08em; }
 
-.hero { min-height: calc(100svh - 4rem); }
+.hero { position: relative; isolation: isolate; overflow: hidden; min-height: calc(100svh - 4rem); }
+.hero::before { content: ""; position: absolute; inset: 0; z-index: -2; background-image: radial-gradient(var(--border-strong) 1px, transparent 1.2px); background-size: 22px 22px; -webkit-mask-image: radial-gradient(ellipse 60% 70% at 72% 45%, #000 0%, transparent 75%); mask-image: radial-gradient(ellipse 60% 70% at 72% 45%, #000 0%, transparent 75%); opacity: 0.7; }
+.hero::after { content: ""; position: absolute; z-index: -1; width: 38rem; height: 38rem; right: -8rem; top: 8%; border-radius: 50%; background: radial-gradient(circle, rgba(140, 197, 172, 0.28), transparent 65%); filter: blur(10px); animation: deriva 16s ease-in-out infinite alternate; pointer-events: none; }
 .hero-rejilla { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: center; gap: clamp(var(--space-8), 6vw, var(--space-16)); }
 .hero h1 { font-size: clamp(2rem, 1.35rem + 2.6vw, 3.25rem); max-width: 21ch; }
 .titular .linea { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: 0.08em; margin-bottom: -0.08em; }
@@ -59,21 +61,20 @@ a { color: inherit; }
 .l-sombra ellipse { fill: var(--ink); opacity: 0.08; }
 .l-cuerpo { fill: var(--accent); }
 .l-brazo rect, .l-pies rect { fill: var(--accent-hover); }
-.l-panza { fill: var(--accent-ink); opacity: 0.07; }
+.l-visor { fill: var(--ink); }
 .l-tallo { fill: none; stroke: var(--accent-hover); stroke-width: 6; stroke-linecap: round; }
 .l-punta { fill: var(--mascota-punta); }
-.l-mejilla { fill: var(--mascota-mejilla); opacity: 0.92; transition: opacity var(--dur-base) var(--ease); }
-.l-ojo { fill: var(--accent-ink); }
+.l-ojo { fill: var(--mascota-punta); }
 .l-pupila { fill: var(--ink); }
 .l-brillo { fill: var(--accent-ink); }
-.l-parpados rect { fill: var(--accent); }
-.l-feliz path { fill: none; stroke: var(--ink); stroke-width: 7; stroke-linecap: round; }
+.l-parpados rect { fill: var(--ink); }
+.l-feliz path { fill: none; stroke: var(--mascota-punta); stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; }
 .l-boca { fill: none; stroke: var(--ink); stroke-width: 6; stroke-linecap: round; }
 .l-boca-abierta { fill: var(--ink); }
 .l-todo, .l-salto, .l-antena, .l-brazo, .l-pupilas, .l-parpados, .l-ojos, .l-feliz, .l-boca, .l-boca-abierta, .l-sombra { transform-box: fill-box; }
 .l-todo, .l-salto { transform-origin: 50% 100%; }
 .l-sombra { transform-origin: center; }
-.l-antena { transform-origin: 0% 100%; }
+.l-antena { transform-origin: 50% 100%; transition: transform var(--dur-slow) var(--ease); }
 .l-brazo.d { transform-origin: 30% 12%; }
 .l-brazo.i { transform-origin: 70% 12%; }
 .l-pupilas { transition: transform var(--dur-base) var(--ease); }
@@ -83,28 +84,32 @@ a { color: inherit; }
 .linky[data-parpadeo] .l-parpados { transform: scaleY(1); }
 .linky[data-feliz] .l-ojos { opacity: 0; }
 .linky[data-feliz] .l-feliz { opacity: 1; }
-.linky[data-feliz] .l-mejilla { opacity: 1; }
 .linky[data-contento] .l-boca { opacity: 0; }
 .linky[data-contento] .l-boca-abierta { opacity: 1; }
-.linky[data-triste] .l-boca { transform: translateY(6px) scaleY(-1); }
-.linky[data-triste] .l-ojos { transform: translateY(4px) scaleY(0.86); }
-.linky[data-vivo] .l-todo { animation: respira 2.8s ease-in-out infinite alternate; }
-.linky[data-vivo] .l-antena { animation: antena 1.9s ease-in-out infinite alternate; }
+.linky[data-triste] .l-ojos { transform: translateY(5px) scaleY(0.55); }
+.linky[data-triste] .l-boca { transform: translateY(4px) scaleX(0.7); }
+.linky[data-triste] .l-antena { transform: rotate(-16deg); }
+.linky[data-vivo] .l-todo { animation: respira 3.2s ease-in-out infinite alternate; }
+.linky[data-vivo] .l-antena { animation: antena 2.4s ease-in-out infinite alternate; }
+.linky[data-vivo][data-triste] .l-antena { animation: none; }
 .linky[data-saluda] .l-brazo.d { animation: saluda 900ms var(--ease); }
 .linky[data-salta] .l-salto { animation: salta 560ms var(--ease); }
 .linky[data-salta] .l-sombra { animation: sombra 560ms var(--ease); }
-.linky-zona:hover .l-mejilla { opacity: 1; }
 .linky-zona:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
-.corazon { position: absolute; left: 50%; top: 22%; width: 16px; height: 16px; pointer-events: none; animation: corazon 1100ms var(--ease) forwards; opacity: 0; }
-.corazon::before, .corazon::after { content: ""; position: absolute; top: 0; width: 9px; height: 14px; border-radius: 9px 9px 0 0; background: var(--mascota-mejilla); }
-.corazon::before { left: 7px; transform: rotate(-45deg); transform-origin: 0 100%; }
-.corazon::after { left: 0; transform: rotate(45deg); transform-origin: 100% 100%; }
+.chispa { position: absolute; left: 50%; top: 18%; width: 9px; height: 9px; border-radius: 2px; background: var(--mascota-punta); pointer-events: none; opacity: 0; animation: chispa 900ms var(--ease) forwards; }
+.chispa:nth-child(odd) { background: var(--accent); }
 .bocadillo { position: absolute; top: 0; right: 4%; max-width: 15rem; padding: var(--space-2) var(--space-4); background: var(--surface); border: var(--line-thin) solid var(--border); border-radius: var(--radius-lg) var(--radius-lg) var(--radius-xs) var(--radius-lg); font-size: var(--text-sm); box-shadow: var(--shadow-subtle); opacity: 0; transform: translateY(6px) scale(0.96); transform-origin: 100% 100%; transition: opacity var(--dur-base) var(--ease), transform var(--dur-base) var(--ease); pointer-events: none; }
 .bocadillo[data-visible] { opacity: 1; transform: none; }
 .bocadillo:empty { visibility: hidden; }
 .linky-mini { width: 5.5rem; margin-bottom: var(--space-4); }
 
-.aviso-demo { position: absolute; left: -6%; bottom: -7%; width: min(15rem, 70%); padding: var(--space-4); background: var(--surface); border: var(--line-thin) solid var(--border); border-radius: var(--radius-lg); box-shadow: var(--shadow-subtle); }
+.feed { position: absolute; left: -6%; bottom: -7%; width: min(15rem, 70%); height: 6.75rem; }
+.feed .aviso-demo { position: absolute; left: 0; right: 0; bottom: 0; transform-origin: 50% 0; transition: transform 600ms var(--ease), opacity 600ms var(--ease); }
+.feed .aviso-demo[data-n="-1"] { opacity: 0; transform: translateY(18px) scale(1.02); }
+.feed .aviso-demo[data-n="1"] { opacity: 0.7; transform: translateY(-14px) scale(0.94); z-index: -1; }
+.feed .aviso-demo[data-n="2"] { opacity: 0; transform: translateY(-26px) scale(0.88); z-index: -2; }
+.aviso-pie { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.aviso-demo { padding: var(--space-4); background: var(--surface); border: var(--line-thin) solid var(--border); border-radius: var(--radius-lg); box-shadow: var(--shadow-subtle); }
 .aviso-demo .mono-label { color: var(--accent); font-size: var(--text-xs); text-transform: uppercase; letter-spacing: 0.08em; }
 .aviso-linea { display: flex; justify-content: space-between; gap: var(--space-3); margin-top: var(--space-2); font-size: var(--text-sm); }
 .aviso-pie { margin-top: var(--space-2); padding-top: var(--space-2); border-top: var(--line-thin) solid var(--border); color: var(--ink-muted); font-size: var(--text-xs); }
@@ -117,7 +122,7 @@ a { color: inherit; }
 .pasos p { margin-top: var(--space-3); color: var(--ink-muted); }
 
 .planes { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-4); margin-top: var(--space-12); }
-.plan { position: relative; display: flex; flex-direction: column; gap: var(--space-3); padding: var(--space-6); background: var(--surface); border: var(--line-thin) solid var(--border); border-radius: var(--radius-lg); }
+.plan { position: relative; isolation: isolate; display: flex; flex-direction: column; gap: var(--space-3); padding: var(--space-6); background: var(--surface); border: var(--line-thin) solid var(--border); border-radius: var(--radius-lg); }
 .seccion:nth-of-type(even) .plan { background: var(--bg); }
 .plan.destacado { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
 .sello { position: absolute; top: var(--space-6); right: var(--space-6); padding: var(--space-1) var(--space-2); border-radius: var(--radius-xs); background: var(--accent-soft); color: var(--accent); font-size: var(--text-xs); }
@@ -178,7 +183,7 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px
 @media (max-width: 52rem) {
   .hero-rejilla, .plantillas, .contacto { grid-template-columns: minmax(0, 1fr); }
   .escena { order: -1; width: min(70%, 18rem); }
-  .aviso-demo { position: relative; left: auto; bottom: auto; width: min(17rem, 100%); margin: -6% auto 0; }
+  .feed { position: relative; left: auto; bottom: auto; width: min(17rem, 100%); margin: -4% auto 0; }
   .pasos { grid-template-columns: minmax(0, 1fr); }
   .pasos li, .pasos li + li { padding: var(--space-6) 0; border-left: 0; }
   .pasos li + li { border-top: var(--line-thin) solid var(--border); }
@@ -191,12 +196,12 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px
 
 .js .revela { opacity: 0; transform: translateY(16px); transition: opacity var(--dur-slow) var(--ease), transform var(--dur-slow) var(--ease); transition-delay: calc(var(--i, 0) * 60ms); }
 .js .revela.visible { opacity: 1; transform: none; }
-.js .escena .linky, .js .escena .aviso-demo { opacity: 0; transform: translateY(12px) scale(0.96); transition: opacity var(--dur-slow) var(--ease), transform var(--dur-slow) var(--ease); }
-.js .escena.visible .linky, .js .escena.visible .aviso-demo { opacity: 1; transform: none; }
-.js .escena.visible .aviso-demo { transition-delay: 220ms; }
+.js .escena .linky, .js .escena .feed { opacity: 0; transform: translateY(12px) scale(0.96); transition: opacity var(--dur-slow) var(--ease), transform var(--dur-slow) var(--ease); }
+.js .escena.visible .linky, .js .escena.visible .feed { opacity: 1; transform: none; }
+.js .escena.visible .feed { transition-delay: 220ms; }
 
 @media (prefers-reduced-motion: reduce) {
-  .js .revela, .js .escena .linky, .js .escena .aviso-demo { opacity: 1; transform: none; transition: none; }
+  .js .revela, .js .escena .linky, .js .escena .feed { opacity: 1; transform: none; transition: none; }
   .l-pupilas, .l-parpados, .l-boca, .movil iframe { transition: none; }
 }
 
@@ -221,28 +226,24 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px
 .flujo.visible .flujo-punto { opacity: 1; animation: recorre 3.6s var(--ease) 1.2s infinite; }
 .flujo + .pasos { margin-top: 0; border-top: 0; }
 
-.plan, .movil { transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform var(--dur-slow) var(--ease); }
-.plan[data-inclinado], .movil[data-inclinado] { transition-duration: 80ms; }
 .boton.primario { transform: translate(var(--mx, 0), var(--my, 0)); }
 .boton.primario:active { transform: translate(var(--mx, 0), var(--my, 0)) scale(0.97); }
-.js .revela.recorte { opacity: 1; transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); clip-path: inset(100% 0 0 0 round var(--radius-lg)); transition: clip-path 600ms var(--ease), transform var(--dur-slow) var(--ease); transition-delay: calc(var(--i, 0) * 90ms), 0ms; }
+.js .revela.recorte { opacity: 1; transform: none; clip-path: inset(100% 0 0 0 round var(--radius-lg)); transition: clip-path 600ms var(--ease); transition-delay: calc(var(--i, 0) * 90ms); }
 .js .revela.recorte.visible { clip-path: inset(0 0 0 0 round var(--radius-lg)); }
-.js .movil.revela.visible { transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); }
-.js .revela.recorte[data-inclinado] { transition-duration: 600ms, 80ms; transition-delay: 0ms, 0ms; }
 
 @keyframes respira { from { transform: scale(1, 1); } to { transform: scale(1.015, 0.985); } }
-@keyframes antena { from { transform: rotate(-7deg); } to { transform: rotate(7deg); } }
+@keyframes antena { from { transform: rotate(-4deg); } to { transform: rotate(4deg); } }
 @keyframes saluda { 0% { transform: rotate(0); } 25% { transform: rotate(-38deg); } 50% { transform: rotate(-14deg); } 75% { transform: rotate(-38deg); } 100% { transform: rotate(0); } }
 @keyframes salta { 0% { transform: none; } 20% { transform: scale(1.06, 0.92); } 50% { transform: translateY(-34px) scale(0.96, 1.05); } 80% { transform: scale(1.04, 0.95); } 100% { transform: none; } }
 @keyframes sombra { 50% { transform: scale(0.7); opacity: 0.5; } }
-@keyframes corazon { 0% { opacity: 0; transform: translate(-50%, 0) scale(0.4); } 20% { opacity: 1; } 100% { opacity: 0; transform: translate(calc(-50% + var(--x, 0px)), -110px) rotate(var(--r, 0deg)) scale(1.1); } }
+@keyframes chispa { 0% { opacity: 0; transform: translate(-50%, 0) scale(0.4); } 20% { opacity: 1; } 100% { opacity: 0; transform: translate(calc(-50% + var(--x, 0px)), -96px) rotate(var(--r, 0deg)) scale(0.8); } }
 @keyframes cinta { to { transform: translateX(-50%); } }
 @keyframes recorre { 0% { transform: translateX(-100%); } 70%, 100% { transform: translateX(0); } }
 @keyframes progreso { to { transform: scaleX(1); } }
 
 @media (max-width: 52rem) {
   .flujo { display: none; }
-  .flujo + .pasos { border-top: var(--line-thin) solid var(--border); }
+  .flujo + .pasos { margin-top: var(--space-8); border-top: var(--line-thin) solid var(--border); }
   .bocadillo { right: 0; top: -0.5rem; }
 }
 
@@ -252,5 +253,52 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px
   .js .titular .linea > span { transform: none; transition: none; }
   .js .revela.recorte { clip-path: none; transition: none; }
   .flujo-linea { transform: none; transition: none; }
-  .plan, .movil, .boton.primario, .js .movil.revela.visible { transform: none; transition: none; }
+  .boton.primario { transform: none; transition: none; }
+  .ilus *, .feed .aviso-demo, .hero::after { animation: none !important; transition: none !important; }
+  .js h2.revela { filter: none; }
 }
+
+.plan::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: radial-gradient(22rem circle at var(--px, 50%) var(--py, 0%), var(--accent-soft), transparent 60%); opacity: 0; transition: opacity var(--dur-slow) var(--ease); pointer-events: none; }
+.plan:hover::before { opacity: 1; }
+.plan { transition: border-color var(--dur-base) var(--ease), translate var(--dur-slow) var(--ease); }
+.plan:hover { border-color: var(--border-strong); translate: 0 -3px; }
+.plan.destacado:hover { border-color: var(--accent); }
+
+.js h2.revela { filter: blur(8px); transition-property: opacity, transform, filter; }
+.js h2.revela.visible { filter: none; }
+
+.ilus { --ilus-bg: var(--surface); position: relative; width: 4.5rem; height: 4.5rem; margin-bottom: var(--space-6); border: var(--line-thin) solid var(--border); border-radius: var(--radius-md); background: var(--ilus-bg); overflow: hidden; }
+.seccion:nth-of-type(even) .ilus { --ilus-bg: var(--bg); }
+.ilus-qr::before, .ilus-qr::after { content: ""; position: absolute; inset: 11px; }
+.ilus-qr::before { inset: 15px; background: conic-gradient(var(--ink) 25%, transparent 0 50%, var(--ink) 0 75%, transparent 0) 0 0 / 10px 10px; opacity: 0.85; }
+.ilus-qr::after { background:
+  linear-gradient(var(--ink) 0 0) left 5px top 5px / 6px 6px no-repeat,
+  linear-gradient(var(--ink) 0 0) right 5px top 5px / 6px 6px no-repeat,
+  linear-gradient(var(--ink) 0 0) left 5px bottom 5px / 6px 6px no-repeat,
+  linear-gradient(var(--ilus-bg) 0 0) left 3px top 3px / 10px 10px no-repeat,
+  linear-gradient(var(--ilus-bg) 0 0) right 3px top 3px / 10px 10px no-repeat,
+  linear-gradient(var(--ilus-bg) 0 0) left 3px bottom 3px / 10px 10px no-repeat,
+  linear-gradient(var(--ink) 0 0) left top / 16px 16px no-repeat,
+  linear-gradient(var(--ink) 0 0) right top / 16px 16px no-repeat,
+  linear-gradient(var(--ink) 0 0) left bottom / 16px 16px no-repeat; }
+.ilus-barrido { z-index: 1; position: absolute; left: 6px; right: 6px; top: 6px; height: 2px; border-radius: 2px; background: var(--accent); box-shadow: 0 0 12px 2px rgba(45, 96, 78, 0.45); opacity: 0; }
+.visible .ilus-barrido { animation: barrido 2.4s var(--ease) infinite; }
+.ilus-form { display: grid; align-content: center; gap: 6px; padding: 0 12px; }
+.ilus-form span { display: block; height: 7px; border-radius: 3px; background: var(--surface-subtle); background-image: linear-gradient(var(--accent), var(--accent)); background-repeat: no-repeat; background-size: 0% 100%; }
+.visible .ilus-form span { animation: rellena 3.6s var(--ease) infinite; }
+.visible .ilus-form span:nth-child(2) { animation-delay: 300ms; }
+.visible .ilus-form span:nth-child(3) { animation-delay: 600ms; }
+.ilus-form i { justify-self: end; width: 18px; height: 8px; border-radius: 3px; background: var(--ink); }
+.visible .ilus-form i { animation: pulsa 3.6s var(--ease) infinite; }
+.ilus-hoja { display: grid; align-content: start; gap: 4px; padding: 10px; background-image: linear-gradient(90deg, transparent 33%, var(--border) 33%, var(--border) calc(33% + 1px), transparent calc(33% + 1px)); }
+.ilus-hoja span { display: block; height: 9px; border-radius: 2px; background: var(--accent-soft); border-left: 3px solid var(--accent); opacity: 0; }
+.visible .ilus-hoja span { animation: fila 3.6s var(--ease) infinite; }
+.visible .ilus-hoja span:nth-child(2) { animation-delay: 350ms; }
+.visible .ilus-hoja span:nth-child(3) { animation-delay: 700ms; }
+.visible .ilus-hoja span:nth-child(4) { animation-delay: 1050ms; }
+
+@keyframes deriva { from { transform: translate(0, 0) scale(1); } to { transform: translate(-6rem, 4rem) scale(1.15); } }
+@keyframes barrido { 0% { opacity: 0; transform: translateY(0); } 15% { opacity: 1; } 85% { opacity: 1; } 100% { opacity: 0; transform: translateY(58px); } }
+@keyframes rellena { 0% { background-size: 0% 100%; } 30%, 80% { background-size: 100% 100%; } 100% { background-size: 0% 100%; } }
+@keyframes pulsa { 0%, 35% { transform: scale(1); opacity: 0.35; } 45% { transform: scale(1.15); opacity: 1; } 80% { opacity: 1; } 100% { opacity: 0.35; } }
+@keyframes fila { 0% { opacity: 0; transform: translateX(-8px); } 12%, 80% { opacity: 1; transform: none; } 100% { opacity: 0; } }

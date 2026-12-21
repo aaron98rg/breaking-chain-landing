@@ -53,10 +53,12 @@
           <div class="linky-zona" id="linky-hero" role="button" tabindex="0" aria-label="Linky, la mascota de Automatik. Tócalo para saludar."></div>
           <p class="bocadillo" id="bocadillo-hero" aria-live="polite"></p>
           <noscript><img class="linky-estatico" src="mascota/linky.svg" alt="Linky, la mascota de Automatik" width="320" height="340"></noscript>
-          <div class="aviso-demo tabular" aria-hidden="true">
-            <p class="mono-label">Nueva reserva</p>
-            <p class="aviso-linea"><strong>Mesa para 4</strong><span>Sáb · 21:00</span></p>
-            <p class="aviso-pie">Guardada en Reservas · email enviado</p>
+          <div class="feed tabular" id="feed" aria-hidden="true">
+            <div class="aviso-demo" data-n="0">
+              <p class="mono-label">Nueva reserva</p>
+              <p class="aviso-linea"><strong>Mesa para 4</strong><span>Sáb · 21:00</span></p>
+              <p class="aviso-pie">Guardada en Reservas</p>
+            </div>
           </div>
         </div>
       </div>
@@ -70,9 +72,9 @@
         <h2 id="t-como" class="revela">Tres pasos, sin instalar nada.</h2>
         <div class="flujo" aria-hidden="true"><span class="flujo-linea"></span><span class="flujo-punto"></span></div>
         <ol class="pasos">
-          <li class="revela"><span class="mono-label paso-n tabular">01</span><h3>Colocamos tu QR o NFC</h3><p>En mesas, barra o espejo. Abre una página con tu nombre, tus colores y tus servicios.</p></li>
-          <li class="revela"><span class="mono-label paso-n tabular">02</span><h3>Tu cliente reserva u opina</h3><p>Desde su móvil, en menos de un minuto. Las opiniones privadas llegan solo a ti.</p></li>
-          <li class="revela"><span class="mono-label paso-n tabular">03</span><h3>Te llega todo ordenado</h3><p>Cada reserva y reseña queda en tu Google Sheets y te avisamos por email. Los cupones se generan solos.</p></li>
+          <li class="revela"><div class="ilus ilus-qr" aria-hidden="true"><span class="ilus-barrido"></span></div><span class="mono-label paso-n tabular">01</span><h3>Colocamos tu QR o NFC</h3><p>En mesas, barra o espejo. Abre una página con tu nombre, tus colores y tus servicios.</p></li>
+          <li class="revela"><div class="ilus ilus-form" aria-hidden="true"><span></span><span></span><span></span><i></i></div><span class="mono-label paso-n tabular">02</span><h3>Tu cliente reserva u opina</h3><p>Desde su móvil, en menos de un minuto. Las opiniones privadas llegan solo a ti.</p></li>
+          <li class="revela"><div class="ilus ilus-hoja" aria-hidden="true"><span></span><span></span><span></span><span></span></div><span class="mono-label paso-n tabular">03</span><h3>Te llega todo ordenado</h3><p>Cada reserva y reseña queda en tu Google Sheets y te avisamos por email. Los cupones se generan solos.</p></li>
         </ol>
       </div>
     </section>
