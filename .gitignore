@@ -1,2 +1,3 @@
 core/web-qr/landing/config.json
 .env
+__pycache__/
