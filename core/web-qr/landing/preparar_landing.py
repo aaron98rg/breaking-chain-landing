@@ -205,6 +205,9 @@ ETIQUETAS_ADDON = {
 }
 
 
+ENTREGABLES_BASE = ("reservas", "resenas_buzon_privado", "calendario_mensual")
+
+
 def euros(valor):
     return f"{valor} €"
 
@@ -227,9 +230,10 @@ def html_planes():
     m = esquema.MATRIX
     publicos = [(k, v) for k, v in m["planes"].items() if v["publico"]]
     tarjetas = []
-    for clave, plan in publicos:
+    for i, (clave, plan) in enumerate(publicos):
         destacado = clave == "pro"
-        items = "".join(f"<li>{l}</li>" for l in lineas_plan(plan))
+        previas = [ETIQUETAS_ADDON[a] for a in ENTREGABLES_BASE] if i == 0 else [f"<strong>Todo lo de {publicos[i - 1][1]['nombre']}, más:</strong>"]
+        items = "".join(f"<li>{l}</li>" for l in previas + lineas_plan(plan))
         tarjetas.append(
             f'<article class="plan revela recorte{" destacado" if destacado else ""}">'
             + ('<p class="mono-label sello">Recomendado</p>' if destacado else "")
@@ -239,7 +243,7 @@ def html_planes():
             + f'<a class="boton{" primario" if destacado else ""}" href="#contacto" data-plan="{plan["nombre"]}">Elegir {plan["nombre"]}</a></article>'
         )
     medida = m["planes"]["medida"]
-    return '<div class="planes">' + "".join(tarjetas) + f'</div><p class="nota-medida revela">¿Necesitas algo fuera de la tabla? <a href="#contacto" data-plan="{medida["nombre"]}">Plan {medida["nombre"]}</a>: {medida["resumen"].lower()}</p>'
+    return '<div class="planes">' + "".join(tarjetas) + f'</div><p class="nota-medida revela">¿Tu caso es distinto? <a href="#contacto" data-plan="{medida["nombre"]}">Plan {medida["nombre"]}</a>: {medida["resumen"].lower()}</p>'
 
 
 def html_tabla():
@@ -257,6 +261,7 @@ def html_tabla():
         fila("Vídeos al mes (máx. 30 s, 1 revisión)", [str(p["videos_mes"]) for p in publicos]),
         fila("Clips IA cortos (4-6 s)", [str(p["clips_ia"]) for p in publicos]),
         fila("Cambios menores al mes", [str(p["cambios_menores_mes"]) for p in publicos]),
+        fila("Cupón automático por cada reseña", ["Sí" for p in publicos]),
     ]
     filas += [fila(ETIQUETAS_ADDON[a], ["Sí" if p["addons"][a] else "No" for p in publicos]) for a in m["addons"]]
     cabecera = "".join(f'<th scope="col">{p["nombre"]}</th>' for p in publicos)
