@@ -108,6 +108,20 @@ class Esquema(unittest.TestCase):
         self.assertNotIn("1AbCdEfGhIjKlMnOp", texto)
         self.assertNotIn("ADMIN", texto)
 
+    def test_experiencias_de_todas_las_plantillas_son_validas(self):
+        for sector in esquema.SECTORES:
+            self.assertEqual(esquema.validar_experiencia(sector, esquema.plantilla_fusionada(sector)), [], sector)
+
+    def test_experiencia_invalida_da_errores(self):
+        p = {"reservas": {"campos": [{"name": "Fecha", "type": "date"}], "experiencia": {
+            "pasos": [{"titulo": "x" * 61, "campos": ["Fecha", "Fantasma"]}],
+            "controles": {"Fecha": "ruleta"},
+            "extras": [{"name": "Notas", "label": "Notas", "type": "chips"}],
+            "franjas_defecto": [["25:00", "26:00"]]}}}
+        errores = esquema.validar_experiencia("x", p)
+        for trozo in ("titulo", "Fantasma", "ruleta", "Notas", "franjas_defecto"):
+            self.assertTrue(any(trozo in e for e in errores), trozo)
+
     def test_matrix_coherente(self):
         m = esquema.MATRIX
         for plan in m["planes"].values():

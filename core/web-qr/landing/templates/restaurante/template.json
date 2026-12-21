@@ -1,4 +1,5 @@
 {
+  "cabecera": true,
   "lema": "¿Qué quieres hacer hoy?",
   "reservas": {
     "etiqueta": "Reservas",
@@ -71,7 +72,71 @@
         "maxlength": 500,
         "placeholder": "Opcional"
       }
-    ]
+    ],
+    "experiencia": {
+      "pasos": [
+        {
+          "titulo": "¿Cuántos sois?",
+          "campos": [
+            "Personas"
+          ]
+        },
+        {
+          "titulo": "¿Qué día?",
+          "campos": [
+            "Fecha"
+          ]
+        },
+        {
+          "titulo": "¿A qué hora?",
+          "campos": [
+            "Hora",
+            "Servicio"
+          ]
+        },
+        {
+          "titulo": "Tus datos",
+          "campos": [
+            "Nombre",
+            "Telefono",
+            "Email",
+            "Ocasion",
+            "Notas"
+          ]
+        }
+      ],
+      "controles": {
+        "Personas": "contador",
+        "Fecha": "tira-dias",
+        "Hora": "tira-horas",
+        "Servicio": "chips"
+      },
+      "extras": [
+        {
+          "name": "Ocasion",
+          "label": "Ocasión",
+          "type": "chips",
+          "opciones": [
+            "Cumpleaños",
+            "Aniversario",
+            "Negocios",
+            "Otra"
+          ]
+        }
+      ],
+      "resumen": true,
+      "franjas_defecto": [
+        [
+          "13:00",
+          "16:00"
+        ],
+        [
+          "20:00",
+          "23:30"
+        ]
+      ],
+      "paso_min": 30
+    }
   },
   "resenas": {
     "etiqueta": "Reseñas",
@@ -118,7 +183,14 @@
         "payload_label": "Mensaje privado",
         "ayuda": "Solo lo lee el negocio. No se publica."
       }
-    ]
+    ],
+    "experiencia": {
+      "pregunta": "¿Qué tal la cena?",
+      "simbolo": "★",
+      "controles": {
+        "Valoracion": "valoracion-deslizable"
+      }
+    }
   },
   "nombre": "restaurante",
   "etiqueta": "Reservas y reseñas"

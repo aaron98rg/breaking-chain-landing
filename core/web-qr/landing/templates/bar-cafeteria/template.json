@@ -6,6 +6,10 @@
   "reservas": {
     "etiqueta": "Mesas",
     "boton": "Reservar mesa",
-    "form_name": "Mesas"
+    "form_name": "Mesas",
+    "experiencia": {}
+  },
+  "resenas": {
+    "experiencia": {}
   }
 }

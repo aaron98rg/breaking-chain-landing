@@ -6,6 +6,10 @@
   "reservas": {
     "etiqueta": "Encargos",
     "boton": "Hacer encargo",
-    "form_name": "Encargos"
+    "form_name": "Encargos",
+    "experiencia": {}
+  },
+  "resenas": {
+    "experiencia": {}
   }
 }

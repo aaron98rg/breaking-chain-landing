@@ -16,6 +16,7 @@
   };
   var TIPOS_ESQUEMA = { texto: 'text', email: 'email', telefono: 'tel', fecha: 'date', hora: 'time', numero: 'number', select: 'select', textarea: 'textarea', checkbox: 'checkbox', valoracion: 'rating' };
   var NOMBRES_CANONICOS = { nombre: 'Nombre', email: 'Email', telefono: 'Telefono', fecha: 'Fecha', hora: 'Hora', personas: 'Personas', servicio: 'Servicio', notas: 'Notas', valoracion: 'Valoracion', comentario: 'Comentario', privado: 'Privado' };
+  var TIPO_CONTROL = { contador: 'number', 'tira-dias': 'date', 'tira-horas': 'time', chips: 'select-one', tarjetas: 'select-one', 'valoracion-deslizable': 'rating' };
   var AUTOCOMPLETAR = { nombre: 'name', email: 'email', telefono: 'tel' };
   var disponibilidad = { meses: {}, estatica: null };
   var TIPOS_PAYLOAD = {
@@ -64,6 +65,10 @@
     });
     (hijos || []).forEach(function (h) { nodo.appendChild(h); });
     return nodo;
+  }
+
+  function isoDe(f) {
+    return f.getFullYear() + '-' + String(f.getMonth() + 1).padStart(2, '0') + '-' + String(f.getDate()).padStart(2, '0');
   }
 
   function pedirJson(url) {
@@ -152,12 +157,17 @@
     p.hidden = false;
   }
 
+  function grupoDe(ref) {
+    return ref.hidden && ref.parentNode && ref.parentNode.querySelector ? ref.parentNode.querySelector('.control-grupo') : null;
+  }
+
   function errorCampo(form, ref, texto) {
     var id = 'err-' + form.dataset.tipo + '-' + (ref.name || 'valoracion');
     var span = document.getElementById(id);
     if (!texto) {
       if (span) span.remove();
       if (ref.removeAttribute) ref.removeAttribute('aria-describedby');
+      if (grupoDe(ref)) grupoDe(ref).removeAttribute('aria-describedby');
       return;
     }
     if (!span) {
@@ -168,6 +178,7 @@
     }
     span.textContent = texto;
     ref.setAttribute('aria-describedby', id);
+    if (grupoDe(ref)) grupoDe(ref).setAttribute('aria-describedby', id);
   }
 
   function opcionesDe(campo) {
@@ -201,7 +212,7 @@
           errorCampo(radio.form, estrellas, '');
         });
         estrellas.appendChild(radio);
-        estrellas.appendChild(el('label', { for: id, title: n + ' de 5', 'aria-label': n + ' de 5', texto: '★' }));
+        estrellas.appendChild(el('label', { for: id, title: n + ' de 5', 'aria-label': n + ' de 5', texto: campo.simbolo || '★' }));
       });
       fila.appendChild(estrellas);
       fila.appendChild(salida);
@@ -242,8 +253,7 @@
     }
     if (campo.required === true) control.setAttribute('required', '');
     if (t === 'date' && campo.min_hoy) {
-      var h = new Date();
-      control.min = h.getFullYear() + '-' + String(h.getMonth() + 1).padStart(2, '0') + '-' + String(h.getDate()).padStart(2, '0');
+      control.min = isoDe(new Date());
     }
     control.addEventListener('blur', function () { validarCampo(control.form, control, true); });
     control.addEventListener('input', function () {
@@ -252,61 +262,355 @@
     return envolver(campo, control, t === 'date' || t === 'time' || t === 'select' ? ' sin-marca' : '');
   }
 
+  function campoExtra(x) {
+    return {
+      name: x.name,
+      label: x.label,
+      type: x.type === 'chips' ? 'select' : x.type === 'textarea' ? 'textarea' : 'text',
+      required: x.required === true,
+      opciones: x.opciones || [],
+      maxlength: x.maxlength,
+      placeholder: x.placeholder || null,
+      extra: true
+    };
+  }
+
+  function comoDiv(nodo) {
+    var d = el('div', { clase: nodo.className });
+    while (nodo.firstChild) d.appendChild(nodo.firstChild);
+    return d;
+  }
+
+  function cargarDias(cont) {
+    if (!config.calendar && !config.disponibilidad_url) return;
+    var C = window.AutomatikControles;
+    var hoy = new Date();
+    var fin = new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate() + 13);
+    var mes = isoDe(hoy).slice(0, 7);
+    var otroMes = isoDe(fin).slice(0, 7) !== mes;
+    Promise.all([cargarDisponibilidad(isoDe(hoy)), otroMes ? cargarDisponibilidad(isoDe(fin)) : null]).then(function (cals) {
+      var lista = C.dias(hoy, 14, cals[0]);
+      if (otroMes) {
+        var otra = C.dias(hoy, 14, cals[1]);
+        lista = lista.map(function (d, i) { return d.iso.slice(0, 7) === mes ? d : otra[i]; });
+      }
+      C.refrescar(cont, lista);
+    });
+  }
+
+  function aplicarControl(nodo, campo, control) {
+    var C = window.AutomatikControles;
+    if (!control || !C || !TIPO_CONTROL[control]) return nodo;
+    var rating = campo.type === 'rating';
+    var nativo = rating ? nodo.querySelector('.estrellas') : nodo.querySelector('input,select');
+    if (!nativo || (rating ? control !== 'valoracion-deslizable' : nativo.type !== TIPO_CONTROL[control])) return nodo;
+    if (nodo.tagName === 'LABEL') nodo = comoDiv(nodo);
+    if (!rating && campo.label) nativo.setAttribute('aria-label', campo.label);
+    var ctx = {};
+    if (control === 'chips' || control === 'tarjetas') ctx.opciones = opcionesDe(campo);
+    if (control === 'tira-dias') ctx.dias = C.dias(new Date(), 14, null);
+    if (control === 'tira-horas') ctx.horas = [];
+    var cont = C.capa(control, nativo, campo, ctx);
+    if (control === 'tira-dias') cargarDias(cont);
+    var ef = window.AutomatikEfectos;
+    var tira = cont.querySelector('.control-grupo');
+    if (tira && ef && ef.lupa && (control === 'tira-dias' || control === 'tira-horas')) ef.lupa(tira);
+    return nodo;
+  }
+
+  function pasoActual(form) {
+    return Number(form.getAttribute('data-paso-actual') || 0);
+  }
+
+  function fijarPaso(form, n) {
+    Array.prototype.forEach.call(form.querySelectorAll('.paso'), function (p, i) { p.hidden = i !== n; });
+    form.setAttribute('data-paso-actual', String(n));
+  }
+
+  function irAPaso(form, n, dir) {
+    var cambio = function () {
+      fijarPaso(form, n);
+      var leyenda = form.querySelectorAll('.paso')[n].querySelector('legend');
+      leyenda.setAttribute('tabindex', '-1');
+      leyenda.focus();
+    };
+    form.setAttribute('data-dir', dir);
+    transicionar(cambio);
+  }
+
+  function avanzar(form) {
+    var n = pasoActual(form);
+    var paso = form.querySelectorAll('.paso')[n];
+    var invalidos = validar(form, form.dataset.tipo, leerValores(form), paso);
+    if (invalidos.length) {
+      estado(form, MENSAJES.invalido, 'error');
+      mostrarCampo(form, invalidos[0]);
+      return;
+    }
+    estado(form, '', '');
+    irAPaso(form, n + 1, 'der');
+  }
+
+  function mostrarCampo(form, campo) {
+    var paso = campo.closest && campo.closest('.paso');
+    if (paso) {
+      var n = Number(paso.getAttribute('data-paso'));
+      if (n !== pasoActual(form)) fijarPaso(form, n);
+    }
+    var foco = campo;
+    if (campo.hidden && campo.parentNode) foco = campo.parentNode.querySelector('[role="radio"][tabindex="0"]') || campo;
+    if (foco.focus) foco.focus();
+  }
+
+  function textoResumen(barra) {
+    if (!barra) return '';
+    return Array.prototype.map.call(barra.querySelectorAll('span'), function (s) { return s.textContent; }).join(' · ');
+  }
+
+  function etiquetaFecha(iso) {
+    var p = String(iso).split('-');
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(String(iso))) return iso;
+    return new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]), 12).toLocaleDateString('es-ES', { weekday: 'short', day: 'numeric', month: 'short' }).replace(/[.,]/g, '');
+  }
+
+  function actualizarResumen(form) {
+    var barra = form.querySelector('.resumen');
+    if (!barra) return;
+    var v = leerValores(form);
+    barra.textContent = '';
+    var extras = (((plantilla[form.getAttribute('data-tipo')] || {}).experiencia || {}).extras || []).map(function (x) { return x.name; });
+    ['Fecha', 'Hora', 'Personas', 'Servicio'].concat(extras).forEach(function (n) {
+      if (!v[n]) return;
+      barra.appendChild(el('span', { 'data-campo': n, texto: n === 'Personas' ? v[n] + (v[n] === '1' ? ' persona' : ' personas') : n === 'Fecha' ? etiquetaFecha(v[n]) : v[n] }));
+    });
+    barra.hidden = !barra.children.length;
+  }
+
+  function transicionar(cambio, nombres) {
+    var ef = window.AutomatikEfectos;
+    if (ef && typeof ef.transicion === 'function') return ef.transicion(cambio, nombres);
+    cambio();
+    return Promise.resolve();
+  }
+
+  function resumenElegido(form, nativo) {
+    var barra = form.querySelector('.resumen');
+    var capa = nativo && nativo.closest ? nativo.closest('.control-tira-dias, .control-tira-horas, .control-chips, .control-tarjetas') : null;
+    var boton = null;
+    if (capa) {
+      Array.prototype.forEach.call(capa.querySelectorAll('[role="radio"]'), function (b) {
+        if (b.getAttribute('data-valor') === nativo.value) boton = b;
+      });
+    }
+    if (!barra || !boton) {
+      actualizarResumen(form);
+      return;
+    }
+    var span = null;
+    transicionar(function () {
+      boton.style.viewTransitionName = '';
+      actualizarResumen(form);
+      span = form.querySelector('.resumen [data-campo="' + nativo.name + '"]');
+      if (span) span.style.viewTransitionName = 'elegido';
+    }, { elegido: boton }).then(function () {
+      if (span) span.style.viewTransitionName = '';
+    });
+  }
+
+  function actualizarHoras(form) {
+    var capa = form.querySelector('.control-tira-horas');
+    var campoFecha = form.elements.Fecha;
+    if (!capa || !campoFecha) return;
+    var C = window.AutomatikControles;
+    var fecha = campoFecha.value;
+    if (!fecha) {
+      if (form.elements.Hora) form.elements.Hora.value = '';
+      C.refrescar(capa, []);
+      return;
+    }
+    var exp = definicion(form.dataset.tipo).experiencia || {};
+    cargarDisponibilidad(fecha).then(function (cal) {
+      if (campoFecha.value !== fecha) return;
+      C.refrescar(capa, C.horas(fecha, cal, exp.franjas_defecto || [], exp.paso_min || (cal && cal.duracion) || 30, new Date()));
+    });
+  }
+
+  function reiniciar(form) {
+    form.reset();
+    limpiarEstados(form);
+    Array.prototype.forEach.call(form.elements, function (e) {
+      if (e.name && e.closest('[class*="control-"]')) e.dispatchEvent(new window.Event('input', { bubbles: true }));
+    });
+    if (form.querySelector('.paso')) fijarPaso(form, 0);
+    actualizarHoras(form);
+    actualizarResumen(form);
+  }
+
+  function cerrarTicket() {
+    var t = document.getElementById('ticket');
+    if (!t || t.hidden) return;
+    var form = t.__form;
+    t.hidden = true;
+    t.textContent = '';
+    if (form) {
+      reiniciar(form);
+      estado(form, '', '');
+      form.hidden = false;
+    }
+  }
+
+  function mostrarTicket(form, resumen) {
+    var t = document.getElementById('ticket');
+    if (!t) return;
+    t.textContent = '';
+    t.appendChild(el('h2', { clase: 'ticket-nombre', texto: config.nombre || '' }));
+    if (resumen) t.appendChild(el('p', { clase: 'ticket-resumen', texto: resumen }));
+    t.appendChild(el('p', { clase: 'ticket-mensaje', texto: form.querySelector('.estado').textContent }));
+    var otra = el('button', { type: 'button', clase: 'boton otra', texto: form.dataset.tipo === 'resenas' ? 'Otra reseña' : 'Otra reserva' });
+    otra.addEventListener('click', cerrarTicket);
+    t.appendChild(otra);
+    t.__form = form;
+    var titulo = t.querySelector('.ticket-nombre');
+    titulo.setAttribute('tabindex', '-1');
+    var cambio = function () {
+      form.hidden = true;
+      t.hidden = false;
+      titulo.focus();
+    };
+    var barra = form.querySelector('.resumen');
+    var nombres = { negocio: document.getElementById('negocio') };
+    if (barra && !barra.hidden && resumen) nombres.resumen = barra;
+    var ticketResumen = t.querySelector('.ticket-resumen');
+    var original = cambio;
+    cambio = function () {
+      nombres.negocio.style.viewTransitionName = '';
+      titulo.style.viewTransitionName = 'negocio';
+      if (nombres.resumen && ticketResumen) {
+        nombres.resumen.style.viewTransitionName = '';
+        ticketResumen.style.viewTransitionName = 'resumen';
+      }
+      original();
+    };
+    transicionar(cambio, nombres).then(function () {
+      titulo.style.viewTransitionName = '';
+      if (ticketResumen) ticketResumen.style.viewTransitionName = '';
+    });
+  }
+
   function crearFormulario(tipo, def) {
-    if (config.forms && Array.isArray(config.forms[tipo]) && config.forms[tipo].length) def = Object.assign({}, def, { campos: camposDesdeEsquema(config.forms[tipo]) });
+    var propios = !!(config.forms && Array.isArray(config.forms[tipo]) && config.forms[tipo].length);
+    var exp = def.experiencia || {};
+    if (propios) {
+      exp = { controles: exp.controles || {} };
+      def = Object.assign({}, def, { campos: camposDesdeEsquema(config.forms[tipo]), experiencia: exp });
+    }
     plantilla[tipo] = def;
+    var controles = exp.controles || {};
     var form = el('form', { id: 'form-' + tipo, 'data-tipo': tipo, novalidate: true });
     form.appendChild(el('div', { clase: 'trampa', 'aria-hidden': 'true' }, [
       el('label', { texto: 'No rellenar' }, [el('input', { type: 'text', name: 'Web', tabindex: '-1', autocomplete: 'off' })])
     ]));
-    var fila = null;
-    var filaGrupo = '';
     var indice = 0;
-    def.campos.forEach(function (campo) {
+    var nodos = {};
+    var orden = [];
+    def.campos.concat(propios ? [] : (exp.extras || []).map(campoExtra)).forEach(function (campo) {
+      if (campo.name === 'Valoracion' && campo.type === 'rating' && !propios) campo = Object.assign({}, campo, { label: exp.pregunta || campo.label, simbolo: exp.simbolo });
       var nodo = crearControl(campo, tipo);
       if (!nodo) return;
+      nodo = aplicarControl(nodo, campo, campo.extra && campo.type === 'select' ? 'chips' : controles[campo.name]);
       nodo.style.setProperty('--i', String(Math.min(indice++, 8)));
-      if (campo.grupo) {
-        if (!fila || filaGrupo !== campo.grupo) {
-          fila = el('div', { clase: 'fila' });
-          filaGrupo = campo.grupo;
-          form.appendChild(fila);
-        }
-        fila.appendChild(nodo);
-        return;
-      }
-      fila = null;
-      filaGrupo = '';
-      form.appendChild(nodo);
+      nodos[campo.name] = nodo;
+      orden.push({ campo: campo, nodo: nodo });
     });
-    form.appendChild(el('button', { type: 'submit', clase: 'boton primario', texto: def.boton }));
+    var pasos = propios || !Array.isArray(exp.pasos) ? [] : exp.pasos.map(function (p) {
+      return { titulo: p.titulo, campos: p.campos.filter(function (n) { return nodos[n]; }) };
+    }).filter(function (p) { return p.campos.length; });
+    if (pasos.length) {
+      var usados = {};
+      pasos.forEach(function (p) { p.campos.forEach(function (n) { usados[n] = true; }); });
+      orden.forEach(function (o) { if (!usados[o.campo.name]) pasos[pasos.length - 1].campos.push(o.campo.name); });
+      if (exp.resumen) form.appendChild(el('div', { clase: 'resumen', hidden: true }));
+      pasos.forEach(function (p, i) {
+        var fs = el('fieldset', { clase: 'paso', 'data-paso': i, hidden: i !== 0 }, [el('legend', { texto: p.titulo })]);
+        p.campos.forEach(function (n) { fs.appendChild(nodos[n]); });
+        var nav = el('div', { clase: 'paso-nav' });
+        if (i > 0) {
+          var atras = el('button', { type: 'button', clase: 'boton secundario atras', texto: 'Atrás' });
+          atras.addEventListener('click', function () { irAPaso(form, i - 1, 'izq'); });
+          nav.appendChild(atras);
+        }
+        if (i < pasos.length - 1) {
+          var sig = el('button', { type: 'button', clase: 'boton primario siguiente', texto: 'Siguiente' });
+          sig.addEventListener('click', function () { avanzar(form); });
+          nav.appendChild(sig);
+        } else {
+          nav.appendChild(el('button', { type: 'submit', clase: 'boton primario', texto: def.boton }));
+        }
+        fs.appendChild(nav);
+        form.appendChild(fs);
+      });
+      form.setAttribute('data-paso-actual', '0');
+      form.addEventListener('input', function (ev) { resumenElegido(form, ev.target); });
+      form.addEventListener('change', function () { actualizarResumen(form); });
+      actualizarResumen(form);
+    } else {
+      var fila = null;
+      var filaGrupo = '';
+      orden.forEach(function (o) {
+        if (o.campo.grupo) {
+          if (!fila || filaGrupo !== o.campo.grupo) {
+            fila = el('div', { clase: 'fila' });
+            filaGrupo = o.campo.grupo;
+            form.appendChild(fila);
+          }
+          fila.appendChild(o.nodo);
+          return;
+        }
+        fila = null;
+        filaGrupo = '';
+        form.appendChild(o.nodo);
+      });
+      form.appendChild(el('button', { type: 'submit', clase: 'boton primario', texto: def.boton }));
+    }
     form.appendChild(el('p', { clase: 'estado', role: 'status', 'aria-live': 'polite' }));
+    form.addEventListener('change', function (ev) {
+      if (ev.target && ev.target.name === 'Fecha') actualizarHoras(form);
+    });
     form.addEventListener('submit', function (ev) {
       ev.preventDefault();
-      enviar(form);
+      if (pasos.length && pasoActual(form) < pasos.length - 1) avanzar(form);
+      else enviar(form);
     });
     return form;
   }
 
   function activarPestana(nombre) {
+    cerrarTicket();
     var previa = document.querySelector('.pestana.activa');
     if (previa && previa.dataset.panel !== nombre) document.getElementById('paneles').setAttribute('data-dir', nombre === 'resenas' ? 'der' : 'izq');
-    Array.prototype.forEach.call(document.querySelectorAll('.pestana'), function (t) {
-      var activa = t.dataset.panel === nombre;
-      t.classList.toggle('activa', activa);
-      t.setAttribute('aria-selected', activa ? 'true' : 'false');
-      t.setAttribute('tabindex', activa ? '0' : '-1');
-      if (activa) document.getElementById('pestanas').setAttribute('data-activa', t.dataset.panel === 'resenas' ? '1' : '0');
-    });
-    Array.prototype.forEach.call(document.querySelectorAll('.panel'), function (p) {
-      var activo = p.id === 'panel-' + nombre;
-      p.classList.toggle('activo', activo);
-      p.hidden = !activo;
-    });
+    var cambio = function () {
+      Array.prototype.forEach.call(document.querySelectorAll('.pestana'), function (t) {
+        var activa = t.dataset.panel === nombre;
+        t.classList.toggle('activa', activa);
+        t.setAttribute('aria-selected', activa ? 'true' : 'false');
+        t.setAttribute('tabindex', activa ? '0' : '-1');
+        if (activa) document.getElementById('pestanas').setAttribute('data-activa', t.dataset.panel === 'resenas' ? '1' : '0');
+      });
+      Array.prototype.forEach.call(document.querySelectorAll('.panel'), function (p) {
+        var activo = p.id === 'panel-' + nombre;
+        p.classList.toggle('activo', activo);
+        p.hidden = !activo;
+      });
+    };
+    transicionar(cambio);
   }
 
   function renderizar() {
-    document.getElementById('negocio').textContent = config.nombre || '';
+    var titulo = document.getElementById('negocio');
+    titulo.textContent = config.nombre || '';
+    var letras = String(config.nombre || '').trim();
+    var cuenta = typeof Array.from === 'function' ? Array.from(letras).length : letras.length;
+    titulo.setAttribute('data-largo', cuenta <= 12 ? 'corto' : cuenta <= 24 ? 'medio' : 'largo');
     document.getElementById('lema').textContent = plantilla.lema || '';
     document.getElementById('insignia').textContent = plantilla.etiqueta || 'Reservas y reseñas';
     if (config.nombre) {
@@ -373,6 +677,16 @@
     return plantilla[tipo];
   }
 
+  function componerNotas(def, valores) {
+    var notas = valores.Notas || '';
+    var lineas = [];
+    ((def.experiencia && def.experiencia.extras) || []).forEach(function (x) {
+      if (valores[x.name]) lineas.push(x.label + ': ' + valores[x.name]);
+    });
+    if (!lineas.length) return notas;
+    return (notas ? notas + '\n' : '') + lineas.join('\n');
+  }
+
   function construirPayload(tipo, valores) {
     var ahora = new Date().toISOString();
     var id = ids[tipo];
@@ -383,6 +697,7 @@
       var v = valores[campo.name];
       var valor;
       if (campo.type === 'checkbox') valor = v === 'Si';
+      else if (campo.name === 'Notas') valor = componerNotas(def, valores);
       else if (campo.type === 'number' || campo.type === 'rating') valor = Number(v);
       else valor = v || '';
       if (valor === '' && !campo.required && campo.type !== 'textarea') return;
@@ -438,15 +753,16 @@
     return !(r.vacio || r.malo);
   }
 
-  function validar(form, tipo, valores) {
+  function validar(form, tipo, valores, ambito) {
     var invalidos = [];
-    Array.prototype.forEach.call(form.elements, function (e) {
+    ambito = ambito || form;
+    Array.prototype.forEach.call(ambito.querySelectorAll('input,select,textarea'), function (e) {
       if (!e.name || e.type === 'submit' || e.type === 'radio' || e.type === 'checkbox' || e.name === 'Web') return;
       if (!validarCampo(form, e, true)) invalidos.push(e);
     });
-    var estrellas = form.querySelector('.estrellas');
+    var estrellas = ambito.querySelector('.estrellas');
     if (estrellas) {
-      var requerida = form.querySelector('.estrellas input[required]');
+      var requerida = ambito.querySelector('.estrellas input[required]');
       var v = Number(valores.Valoracion);
       var sinValor = !!requerida && !(v >= 1 && v <= 5);
       errorCampo(form, estrellas, sinValor ? 'Elige una valoración' : '');
@@ -519,6 +835,7 @@
   function limpiarEstados(form) {
     Array.prototype.forEach.call(form.querySelectorAll('.campo'), function (c) { c.removeAttribute('data-estado'); });
     Array.prototype.forEach.call(form.querySelectorAll('.error-campo'), function (n) { n.remove(); });
+    Array.prototype.forEach.call(form.querySelectorAll('[aria-invalid]'), function (n) { n.removeAttribute('aria-invalid'); });
     var salida = form.querySelector('.valoracion-texto');
     if (salida) {
       salida.textContent = '– / 5';
@@ -532,14 +849,13 @@
     var valores = leerValores(form);
     if (valores.Web) {
       estado(form, MENSAJES.ok, 'ok');
-      form.reset();
-      limpiarEstados(form);
+      reiniciar(form);
       return;
     }
     var invalidos = validar(form, tipo, valores);
     if (invalidos.length) {
       estado(form, MENSAJES.invalido, 'error');
-      if (invalidos[0] && invalidos[0].focus) invalidos[0].focus();
+      if (invalidos[0]) mostrarCampo(form, invalidos[0]);
       return;
     }
     if (tipo !== 'reservas') return continuarEnvio(form, tipo, valores);
@@ -552,7 +868,7 @@
       if (campo) {
         campo.setAttribute('aria-invalid', 'true');
         errorCampo(form, campo, MENSAJES[motivo]);
-        campo.focus();
+        mostrarCampo(form, campo);
       }
       estado(form, MENSAJES[motivo], 'error');
     });
@@ -562,8 +878,9 @@
     var boton = form.querySelector('button[type="submit"]');
     if (config.demo === true) {
       estado(form, MENSAJES.demo, 'ok');
-      form.reset();
-      limpiarEstados(form);
+      var textoDemo = textoResumen(form.querySelector('.resumen'));
+      reiniciar(form);
+      mostrarTicket(form, textoDemo);
       return;
     }
     var url = endpoint();
@@ -587,11 +904,23 @@
         }
         if (!res || !res.ok || res.ignorado) throw new Error('rechazado');
         estado(form, res.duplicado ? MENSAJES.duplicado : MENSAJES.ok, 'ok');
-        form.reset();
-        limpiarEstados(form);
+        var textoOk = textoResumen(form.querySelector('.resumen'));
+        reiniciar(form);
         ids[tipo] = nuevoId();
+        mostrarTicket(form, textoOk);
       })
-      .catch(function (err) { estado(form, err && err.message === 'completa' ? MENSAJES.completa : MENSAJES.red, 'error'); })
+      .catch(function (err) {
+        var completa = err && err.message === 'completa';
+        estado(form, completa ? MENSAJES.completa : MENSAJES.red, 'error');
+        if (!completa) return;
+        var campo = form.elements.Hora || form.elements.Fecha;
+        if (campo) {
+          campo.setAttribute('aria-invalid', 'true');
+          errorCampo(form, campo, MENSAJES.completa);
+          mostrarCampo(form, campo);
+        }
+        actualizarHoras(form);
+      })
       .then(function () {
         boton.disabled = false;
         boton.removeAttribute('aria-busy');
@@ -600,6 +929,32 @@
 
   function sufijoVersion() {
     return config && /^[a-f0-9]{6,16}$/.test(config.version || '') ? '?v=' + config.version : '';
+  }
+
+  function svgSeguro(texto) {
+    var t = String(texto || '').trim();
+    return /^<svg/i.test(t) && !/<script/i.test(t) && !/\son[a-z]+\s*=/i.test(t) && !/javascript:/i.test(t) ? t : '';
+  }
+
+  function cargarCabecera(nombres) {
+    var destino = document.getElementById('ilustracion');
+    nombres = nombres.slice();
+    if (nombres.indexOf('generico') < 0) nombres.push('generico');
+    var intento = function (i) {
+      if (!destino || i >= nombres.length) return Promise.resolve();
+      return fetch('templates/' + nombres[i] + '/cabecera.svg' + sufijoVersion())
+        .then(function (r) {
+          if (!r.ok) throw new Error('http ' + r.status);
+          return r.text();
+        })
+        .then(function (texto) {
+          var limpio = svgSeguro(texto);
+          if (!limpio) throw new Error('svg');
+          destino.innerHTML = limpio;
+        })
+        .catch(function () { return intento(i + 1); });
+    };
+    return intento(0).catch(function () {});
   }
 
   function cargarCssPlantilla(nombre, id) {
@@ -644,14 +999,16 @@
             return pedirJson('templates/generico/template.json' + sufijoVersion());
           })
           .then(function (propia) {
-            if (!propia.base || !NOMBRE_PLANTILLA.test(propia.base)) return [propia, nombre, null];
-            return pedirJson('templates/' + propia.base + '/template.json' + sufijoVersion()).then(function (base) { return [fusionarPlantilla(base, propia), nombre, propia.base]; });
+            var propias = propia.cabecera ? [nombre] : [];
+            if (!propia.base || !NOMBRE_PLANTILLA.test(propia.base)) return [propia, nombre, null, propias];
+            return pedirJson('templates/' + propia.base + '/template.json' + sufijoVersion()).then(function (base) { return [fusionarPlantilla(base, propia), nombre, propia.base, base.cabecera ? propias.concat(propia.base) : propias]; });
           });
       })
       .then(function (r) {
         plantilla = r[0];
         aplicarTextos(config.texts);
         renderizar();
+        cargarCabecera(r[3]);
         if (!r[2]) return cargarCssPlantilla(r[1]);
         return Promise.all([cargarCssPlantilla(r[2]), cargarCssPlantilla(r[1], 'css-sector')]);
       })

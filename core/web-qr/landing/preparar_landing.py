@@ -12,7 +12,7 @@ import esquema
 RAIZ = Path(__file__).resolve().parents[3]
 AQUI = Path(__file__).resolve().parent
 PLANTILLAS = esquema.SECTORES
-ACTIVOS = ("index.html", "app.js", "styles.css", "custom.css", "templates")
+ACTIVOS = ("index.html", "efectos.js", "controles.js", "app.js", "styles.css", "custom.css", "templates")
 SLUG = re.compile(r"^[a-z0-9][a-z0-9-]{1,40}$")
 ID_FORM = re.compile(r"^[A-Za-z0-9_-]{3,80}$")
 COLOR = re.compile(r"^#[0-9a-fA-F]{3,8}$")
@@ -177,7 +177,7 @@ def copiar_activos(destino):
             shutil.copyfile(origen, destino / nombre)
     version = version_activos()
     html = (destino / "index.html").read_text(encoding="utf-8")
-    for recurso in ("styles.css", "custom.css", "app.js"):
+    for recurso in ("styles.css", "custom.css", "efectos.js", "controles.js", "app.js"):
         html = html.replace(f'"{recurso}"', f'"{recurso}?v={version}"')
     (destino / "index.html").write_text(html, encoding="utf-8")
 
@@ -348,6 +348,10 @@ def main():
         ruta.write_text(sincronizar_comercial(ruta.read_text(encoding="utf-8")), encoding="utf-8")
         print(f"Sincronizado {ruta}")
         return
+
+    errores_plantillas = [e for n in esquema.SECTORES for e in esquema.validar_experiencia(n, esquema.plantilla_fusionada(n))]
+    if errores_plantillas:
+        sys.exit("Plantillas inválidas: " + "; ".join(errores_plantillas))
 
     env = leer_env(RAIZ / ".env")
 

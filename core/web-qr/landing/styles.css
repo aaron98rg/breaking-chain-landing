@@ -203,7 +203,14 @@ h1 {
 .n1 { top: 58%; left: 6%; width: 4.5rem; }
 .n2 { top: 52%; left: 62%; width: 3.5rem; animation-duration: 62s; animation-delay: -20s; }
 
-.calle {
+.ilustracion { position: relative; z-index: 1; }
+
+#negocio { hyphens: auto; }
+#negocio[data-largo="corto"] { font-size: clamp(2.25rem, 1.7rem + 3vw, 3.25rem); }
+#negocio[data-largo="medio"] { font-size: clamp(1.875rem, 1.4rem + 2.4vw, 2.75rem); }
+#negocio[data-largo="largo"] { font-size: clamp(1.5rem, 1.2rem + 1.6vw, 2.25rem); letter-spacing: -0.03em; }
+
+.ilustracion svg, .calle {
   position: relative;
   z-index: 1;
   display: block;
@@ -565,6 +572,11 @@ legend { display: block; width: 100%; padding: 0; margin-bottom: 0.375rem; }
   to { opacity: 1; transform: translateY(0); }
 }
 
+@media (prefers-reduced-motion: no-preference) {
+  .ilustracion [data-pieza] { animation: entrar var(--dur-lenta) var(--ease) calc(120ms + var(--k, 0) * 70ms) backwards; }
+  html[data-animacion] .ilustracion [data-pieza] { animation: none; }
+}
+
 @keyframes marca {
   from { opacity: 0; transform: scale(0.8); }
   to { opacity: 1; transform: scale(1); }
@@ -642,3 +654,47 @@ legend { display: block; width: 100%; padding: 0; margin-bottom: 0.375rem; }
 html[data-animacion="ninguna"] *, html[data-animacion="ninguna"] *::before, html[data-animacion="ninguna"] *::after { animation: none !important; transition: none !important; }
 html[data-animacion="reducida"] .calle *, html[data-animacion="reducida"] .nube { animation: none !important; }
 html[data-animacion="reducida"] .calle .luz { opacity: 1; }
+
+.control-tira-dias, .control-tira-horas, .control-chips, .control-tarjetas { display: flex; flex-direction: column; gap: 8px; }
+.control-grupo { display: flex; flex-wrap: wrap; gap: 8px; }
+.control-tira-dias .control-grupo, .control-tira-horas .control-grupo { flex-wrap: nowrap; overflow-x: auto; }
+.control-grupo .opcion, .opcion-otra { min-height: 44px; min-width: 44px; padding: 8px 14px; border: 1px solid var(--borde, #DCDEDA); border-radius: 10px; background: transparent; color: inherit; font: inherit; cursor: pointer; }
+.control-grupo .opcion[aria-checked="true"] { border-color: var(--primario, #2D604E); background: var(--primario, #2D604E); color: #fff; }
+.control-grupo .opcion[aria-disabled="true"] { opacity: 0.4; cursor: not-allowed; text-decoration: line-through; }
+.control-tarjetas .control-grupo { flex-direction: column; }
+.control-tarjetas .opcion { display: flex; flex-direction: column; align-items: flex-start; text-align: left; }
+.opcion-detalle { font-size: 0.85em; opacity: 0.75; }
+.control-grupo .opcion:focus-visible, .opcion-otra:focus-visible, .contador-boton:focus-visible { outline: 2px solid var(--primario, #2D604E); outline-offset: 2px; }
+.control-contador { display: inline-flex; align-items: center; gap: 8px; }
+.contador-boton { min-height: 44px; min-width: 44px; border: 1px solid var(--borde, #DCDEDA); border-radius: 10px; background: transparent; color: inherit; font: inherit; cursor: pointer; }
+.control-contador input { width: 4em; text-align: center; }
+[hidden] { display: none !important; }
+
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: 200ms; }
+::view-transition-group(negocio), ::view-transition-group(resumen), ::view-transition-group(elegido) { animation-duration: 320ms; animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1); }
+
+.control-tira-dias .control-grupo, .control-tira-horas .control-grupo { scroll-snap-type: x proximity; touch-action: pan-x pan-y; }
+.control-tira-dias .opcion, .control-tira-horas .opcion { scroll-snap-align: center; flex: 0 0 auto; scale: var(--escala, 1); }
+.control-valoracion-deslizable { touch-action: none; }
+.estrellas label { scale: var(--escala, 1); }
+
+@keyframes lupa {
+  0% { scale: 0.86; }
+  50% { scale: 1.14; }
+  100% { scale: 0.86; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .lupa-css > * { animation: lupa linear both; animation-timeline: view(inline); scale: 1; }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+  .lupa-css > *, .control-tira-dias .opcion, .control-tira-horas .opcion, .estrellas label { animation: none !important; scale: 1 !important; }
+}
+
+html[data-animacion] ::view-transition-group(*), html[data-animacion] ::view-transition-old(*), html[data-animacion] ::view-transition-new(*) { animation: none !important; }
+html[data-animacion] .lupa-css > *, html[data-animacion] .control-tira-dias .opcion, html[data-animacion] .control-tira-horas .opcion, html[data-animacion] .estrellas label { animation: none !important; scale: 1 !important; }
+.ticket-nombre:focus { outline: none; }
