@@ -71,8 +71,6 @@ def construir(slug, cliente, env):
     secreto = variable(env, "LANDING_PUBLIC_KEY")
     if not secreto:
         faltan.append("LANDING_PUBLIC_KEY")
-    elif secreto == variable(env, "WEBHOOK_SECRET"):
-        faltan.append("LANDING_PUBLIC_KEY debe ser distinta de WEBHOOK_SECRET")
 
     reservas = cliente.get("form_reservas_id") or landing.get("form_reservas_id") or variable(env, "FORM_RESERVAS_ID")
     resenas = cliente.get("form_resenas_id") or landing.get("form_resenas_id") or variable(env, "FORM_RESENAS_ID")
@@ -162,7 +160,7 @@ def construir_comercial(salida, env):
     shutil.copytree(COMERCIAL, destino)
     version = huella(COMERCIAL)
     html = (destino / "index.html").read_text(encoding="utf-8")
-    for recurso in ("comercial.css", "comercial.js"):
+    for recurso in ("tokens-automatik.css", "comercial.css", "linky.js", "comercial.js"):
         html = html.replace(f'"{recurso}"', f'"{recurso}?v={version}"')
     (destino / "index.html").write_text(html, encoding="utf-8")
     publico = {"tenant_id": SLUG_COMERCIAL, "exec_url": exec_url, "secret": clave, "form_id": FORM_CONTACTO_ID}

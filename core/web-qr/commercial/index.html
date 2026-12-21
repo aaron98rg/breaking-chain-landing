@@ -21,6 +21,7 @@
 </head>
 <body>
   <a class="saltar" href="#contenido">Saltar al contenido</a>
+  <div class="progreso" aria-hidden="true"></div>
   <header class="barra">
     <a class="logo" href="#inicio" aria-label="Automatik, inicio"><span class="brand-mark" aria-hidden="true"></span><span class="brand-wordmark">Automatik</span></a>
     <nav aria-label="Secciones">
@@ -36,7 +37,7 @@
       <div class="contenedor hero-rejilla">
         <div class="hero-texto">
           <p class="mono-label etiqueta revela">Automatización para comercios locales</p>
-          <h1 id="t-hero" class="revela">Reservas, reseñas y vídeo para tu comercio, desde un QR.</h1>
+          <h1 id="t-hero" class="titular"><span class="linea"><span>Reservas, reseñas</span></span> <span class="linea"><span>y vídeo para</span></span> <span class="linea"><span>tu comercio,</span></span> <span class="linea"><span class="acento">desde un QR.</span></span></h1>
           <p class="entradilla revela">Colocamos un QR o NFC en tu local. Tus clientes reservan u opinan desde el móvil y todo llega ordenado a tu hoja de cálculo y a tu email. Si lo necesitas, también preparamos vídeo vertical para tus redes.</p>
           <div class="cta revela">
             <a class="boton primario" href="#paquetes">Ver paquetes</a>
@@ -48,32 +49,11 @@
             <li>Sin apps para el cliente</li>
           </ul>
         </div>
-        <div class="escena" aria-hidden="true">
-          <svg class="linky" id="linky" viewBox="0 0 320 320" focusable="false">
-            <g class="l-sombra"><ellipse cx="160" cy="296" rx="92" ry="8"/></g>
-            <g class="l-cuerpo">
-              <rect class="l-base" x="56" y="64" width="208" height="208" rx="44"/>
-              <rect class="l-qr a" x="212" y="84" width="10" height="10" rx="2"/>
-              <rect class="l-qr b" x="228" y="84" width="10" height="10" rx="2"/>
-              <rect class="l-qr a" x="228" y="100" width="10" height="10" rx="2"/>
-            </g>
-            <g class="l-cara">
-              <g class="l-ojos">
-                <rect class="l-ojo" x="108" y="134" width="30" height="44" rx="15"/>
-                <rect class="l-ojo" x="182" y="134" width="30" height="44" rx="15"/>
-                <g class="l-pupilas">
-                  <rect x="117" y="148" width="14" height="22" rx="7"/>
-                  <rect x="191" y="148" width="14" height="22" rx="7"/>
-                </g>
-                <g class="l-parpados">
-                  <rect x="104" y="130" width="38" height="52" rx="16"/>
-                  <rect x="178" y="130" width="38" height="52" rx="16"/>
-                </g>
-              </g>
-              <path class="l-boca" d="M146 206 q14 10 28 0"/>
-            </g>
-          </svg>
-          <div class="aviso-demo tabular">
+        <div class="escena">
+          <div class="linky-zona" id="linky-hero" role="button" tabindex="0" aria-label="Linky, la mascota de Automatik. Tócalo para saludar."></div>
+          <p class="bocadillo" id="bocadillo-hero" aria-live="polite"></p>
+          <noscript><img class="linky-estatico" src="mascota/linky.svg" alt="Linky, la mascota de Automatik" width="320" height="340"></noscript>
+          <div class="aviso-demo tabular" aria-hidden="true">
             <p class="mono-label">Nueva reserva</p>
             <p class="aviso-linea"><strong>Mesa para 4</strong><span>Sáb · 21:00</span></p>
             <p class="aviso-pie">Guardada en Reservas · email enviado</p>
@@ -82,10 +62,13 @@
       </div>
     </section>
 
+    <div class="cinta" aria-hidden="true"><div class="cinta-pista"><span>Bares</span><span>Restaurantes</span><span>Peluquerías</span><span>Barberías</span><span>Cafeterías</span><span>Centros de estética</span><span>Tiendas de barrio</span><span>Bares</span><span>Restaurantes</span><span>Peluquerías</span><span>Barberías</span><span>Cafeterías</span><span>Centros de estética</span><span>Tiendas de barrio</span></div></div>
+
     <section class="seccion" id="como" aria-labelledby="t-como">
       <div class="contenedor">
         <p class="mono-label etiqueta revela">Cómo funciona</p>
         <h2 id="t-como" class="revela">Tres pasos, sin instalar nada.</h2>
+        <div class="flujo" aria-hidden="true"><span class="flujo-linea"></span><span class="flujo-punto"></span></div>
         <ol class="pasos">
           <li class="revela"><span class="mono-label paso-n tabular">01</span><h3>Colocamos tu QR o NFC</h3><p>En mesas, barra o espejo. Abre una página con tu nombre, tus colores y tus servicios.</p></li>
           <li class="revela"><span class="mono-label paso-n tabular">02</span><h3>Tu cliente reserva u opina</h3><p>Desde su móvil, en menos de un minuto. Las opiniones privadas llegan solo a ti.</p></li>
@@ -99,7 +82,7 @@
         <p class="mono-label etiqueta revela">Paquetes</p>
         <h2 id="t-paquetes" class="revela">Precio mensual, sin permanencia.</h2>
         <div class="planes">
-          <article class="plan revela">
+          <article class="plan revela recorte">
             <h3>Operativo</h3>
             <p class="precio tabular"><span>49</span> € / mes</p>
             <p class="resumen">Reservas y reseñas ordenadas, sin libreta.</p>
@@ -110,7 +93,7 @@
             </ul>
             <a class="boton" href="#contacto" data-plan="Operativo">Elegir Operativo</a>
           </article>
-          <article class="plan destacado revela">
+          <article class="plan destacado revela recorte">
             <p class="mono-label sello">15 plazas</p>
             <h3>Legacy</h3>
             <p class="precio tabular"><span>59</span> € / mes</p>
@@ -122,7 +105,7 @@
             </ul>
             <a class="boton primario" href="#contacto" data-plan="Legacy">Elegir Legacy</a>
           </article>
-          <article class="plan revela">
+          <article class="plan revela recorte">
             <h3>Creativo IA</h3>
             <p class="precio tabular"><span>149</span> € / mes</p>
             <p class="resumen">Presencia constante en redes sin grabar ni editar.</p>
@@ -133,7 +116,7 @@
             </ul>
             <a class="boton" href="#contacto" data-plan="Creativo IA">Elegir Creativo IA</a>
           </article>
-          <article class="plan revela">
+          <article class="plan revela recorte">
             <h3>VIP</h3>
             <p class="precio tabular"><span>290</span> € / mes</p>
             <p class="resumen">Diseño, textos y vídeo a medida de tu negocio.</p>
@@ -192,6 +175,7 @@
     <section class="seccion" id="contacto" aria-labelledby="t-contacto">
       <div class="contenedor contacto">
         <div class="contacto-texto">
+          <div class="linky-mini" id="linky-form" aria-hidden="true"></div>
           <p class="mono-label etiqueta revela">Contacto</p>
           <h2 id="t-contacto" class="revela">Cuéntanos qué negocio tienes.</h2>
           <p class="revela">Te respondemos por email con una propuesta concreta para tu caso.</p>
@@ -230,6 +214,7 @@
       <p>Automatización operativa, QR/NFC y vídeo IA para comercios locales.</p>
     </div>
   </footer>
+  <script src="linky.js"></script>
   <script src="comercial.js"></script>
 </body>
 </html>
