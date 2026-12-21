@@ -1,0 +1,39 @@
+{
+  "slug": "plantilla",
+  "tenant_id": "plantilla",
+  "nombre": "Nombre del Comercio",
+  "template": "generico",
+  "branding": {
+    "color_fondo": "#F5E6D3",
+    "color_primario": "#8C6D62",
+    "color_acento": "#D8A39D",
+    "color_tinta": "#3b2a25",
+    "fuente_titulo": "Fredoka",
+    "fuente_texto": "Plus Jakarta Sans"
+  },
+  "sector": {
+    "servicios": []
+  },
+  "plan": "legacy",
+  "precio_mensual_eur": 59,
+  "urls": {
+    "landing_qr": "https://tu-dominio.es/c/plantilla",
+    "google_maps_review": "",
+    "whatsapp": ""
+  },
+  "limites_ia": {
+    "videos_mes": 4,
+    "max_reintentos_por_video": 2,
+    "presupuesto_max_mensual_usd": 15
+  },
+  "drive": {
+    "folder_entrada_id": "",
+    "folder_revision_id": "",
+    "folder_aprobados_id": ""
+  },
+  "landing": {
+    "exec_url": "",
+    "form_reservas_id": "",
+    "form_resenas_id": ""
+  }
+}
