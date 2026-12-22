@@ -1,0 +1,14 @@
+:root {
+  --t-bg: #F6F0EE;
+  --t-surface: #FCF8F7;
+  --t-ink: #221A1C;
+  --t-ink-soft: #66595C;
+  --t-line: #E2D6D3;
+  --t-borde: #8A7A7D;
+  --t-accent: #A64E60;
+  --t-on-accent: #FFFFFF;
+  --t-radius: 14px;
+  --t-weight-display: 800;
+  --t-error: #9C2A3A;
+  --t-ok: #2F7D4E;
+}

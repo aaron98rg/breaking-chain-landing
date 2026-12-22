@@ -228,8 +228,8 @@ def validar(cliente):
     return {"plan": plan, "addons": addons, "sections": visibles, "theme": theme, "forms": forms, "calendar": calendario, "video_template": video, "texts": textos}, errores
 
 
-DISPONIBLES = ("mesa", "consulta", "pulso")
-FAMILIA = {"mesa": "cartel", "estudio": "cartel", "consulta": "cartel", "taller": "consola", "pulso": "consola", "barra": "consola"}
+DISPONIBLES = tuple(MATRIX["plantillas"])
+FAMILIA = MATRIX["familias"]
 POR_SECTOR = MATRIX["plantilla_por_sector"]
 
 

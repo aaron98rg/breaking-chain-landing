@@ -87,22 +87,22 @@ class Esquema(unittest.TestCase):
         self.assertIn("nombre", faltan)
         self.assertIn("LANDING_PUBLIC_KEY", pl.construir("demo-peluqueria", cliente("demo-peluqueria"), {"APPS_SCRIPT_WEBAPP_URL": ENV["APPS_SCRIPT_WEBAPP_URL"]})[1])
 
-    def test_plantilla_base_usa_sector_y_construye_mesa(self):
+    def test_plantilla_base_usa_sector(self):
         base = json.loads((pl.RAIZ / "clientes" / "_plantilla" / "config.json").read_text(encoding="utf-8"))
         self.assertIn(base["template"], esquema.MATRIX["sectores"])
-        self.assertEqual(pl.construir("plantilla", base, ENV)[0]["template"], "mesa")
+        self.assertEqual(pl.construir("plantilla", base, ENV)[0]["template"], esquema.POR_SECTOR[base["template"]])
 
     def test_plantilla_resuelta_en_config_publica(self):
         bc = pl.construir("breaking-chain", cliente("breaking-chain"), ENV)[0]
         self.assertEqual((bc["template"], bc["familia"], bc["google_review_url"]), ("mesa", "cartel", ""))
-        self.assertEqual(pl.construir("demo-peluqueria", cliente("demo-peluqueria"), ENV)[0]["template"], "mesa")
+        self.assertEqual(pl.construir("demo-peluqueria", cliente("demo-peluqueria"), ENV)[0]["template"], "estudio")
         c = copy.deepcopy(cliente("breaking-chain"))
         c["template"] = "taller-automocion"
         c["urls"]["google_maps_review"] = "https://g.page/r/abc/review"
         c["texts"] = {"estado": "Respuesta < 24 h"}
         publico, faltan = pl.construir("breaking-chain", c, ENV)
         self.assertEqual(faltan, [])
-        self.assertEqual((publico["template"], publico["familia"]), ("pulso", "consola"))
+        self.assertEqual((publico["template"], publico["familia"]), ("taller", "consola"))
         self.assertEqual(publico["google_review_url"], "https://g.page/r/abc/review")
         self.assertEqual(publico["texts"]["estado"], "Respuesta < 24 h")
         c["template"] = ["raro"]
@@ -135,18 +135,39 @@ class Esquema(unittest.TestCase):
         self.assertEqual(esquema.resolver_plantilla("pulso", "restaurante"), "pulso")
 
     def test_resolver_plantilla_antigua(self):
-        casos = {"restaurante": "mesa", "bar-cafeteria": "mesa", "pasteleria-panaderia": "mesa", "peluqueria": "mesa", "barberia": "mesa", "estetica-unas": "mesa", "tienda-local": "mesa", "generico": "mesa", "clinica-consulta": "consulta", "fisioterapia-bienestar": "consulta", "gimnasio-entrenador": "pulso", "taller-automocion": "pulso"}
+        casos = {"restaurante": "mesa", "bar-cafeteria": "mesa", "pasteleria-panaderia": "mesa", "peluqueria": "estudio", "barberia": "barra", "estetica-unas": "estudio", "tienda-local": "barra", "generico": "barra", "clinica-consulta": "consulta", "fisioterapia-bienestar": "consulta", "gimnasio-entrenador": "pulso", "taller-automocion": "taller"}
         for viejo, nuevo in casos.items():
             self.assertEqual(esquema.resolver_plantilla(viejo, ""), nuevo, viejo)
 
     def test_resolver_plantilla_no_disponible_usa_sector(self):
-        self.assertEqual(esquema.resolver_plantilla("taller", "gimnasio-entrenador"), "pulso")
+        self.assertEqual(esquema.resolver_plantilla("inventada", "gimnasio-entrenador"), "pulso")
         self.assertEqual(esquema.resolver_plantilla("", "clinica-consulta"), "consulta")
         self.assertEqual(esquema.resolver_plantilla("inventada", ""), "mesa")
 
     def test_resolver_plantilla_tipos_raros(self):
         for template, sector in ((["mesa"], ""), ({"a": 1}, {}), ("", ["x"]), ("", {"tipo": ["x"]}), (None, None), (3, 4)):
             self.assertEqual(esquema.resolver_plantilla(template, sector), "mesa")
+
+    def test_catalogo_completo(self):
+        self.assertEqual(esquema.DISPONIBLES, ("mesa", "estudio", "consulta", "taller", "pulso", "barra"))
+        self.assertEqual(list(esquema.MATRIX["plantillas"]), list(esquema.DISPONIBLES))
+
+    def test_plantilla_elegida_gana_al_sector(self):
+        c = dict(cliente("breaking-chain"), plantilla="barra")
+        publico, faltan = pl.construir("breaking-chain", c, ENV)
+        self.assertEqual(publico["template"], "barra")
+        self.assertEqual(publico["familia"], "consola")
+        self.assertEqual(publico["tenant_template"], c["template"])
+        publico, _ = pl.construir("breaking-chain", dict(c, plantilla="inventada"), ENV)
+        self.assertEqual(publico["template"], "mesa")
+
+    def test_muestra_coincide_con_css(self):
+        aqui = Path(pl.__file__).parent
+        for n in esquema.DISPONIBLES:
+            m = json.loads((aqui / "templates" / n / "template.json").read_text(encoding="utf-8"))["muestra"]
+            css = (aqui / "templates" / n / "template.css").read_text(encoding="utf-8")
+            for k, v in (("bg", "--t-bg"), ("ink", "--t-ink"), ("accent", "--t-accent")):
+                self.assertIn(f"{v}: {m[k]};", css, n + k)
 
     def test_matrix_coherente(self):
         m = esquema.MATRIX
@@ -192,7 +213,7 @@ class Esquema(unittest.TestCase):
         for slug in ("breaking-chain", "demo-peluqueria"):
             c = cliente(slug)
             publico = pl.construir(slug, c, ENV)[0]
-            self.assertEqual((publico["template"], publico["tenant_template"]), ("mesa", c["template"]), slug)
+            self.assertEqual((publico["template"], publico["tenant_template"]), (esquema.POR_SECTOR[c["template"]], c["template"]), slug)
 
     def test_texts_titular(self):
         self.assertEqual(esquema.validar({"texts": {"titular": "Tu mesa,\nhoy."}})[1], [])

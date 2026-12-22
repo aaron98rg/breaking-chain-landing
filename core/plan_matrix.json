@@ -43,15 +43,15 @@
     "restaurante": "mesa",
     "bar-cafeteria": "mesa",
     "pasteleria-panaderia": "mesa",
-    "peluqueria": "mesa",
-    "barberia": "mesa",
-    "estetica-unas": "mesa",
-    "tienda-local": "mesa",
-    "generico": "mesa",
+    "peluqueria": "estudio",
+    "estetica-unas": "estudio",
     "clinica-consulta": "consulta",
     "fisioterapia-bienestar": "consulta",
+    "taller-automocion": "taller",
     "gimnasio-entrenador": "pulso",
-    "taller-automocion": "pulso"
+    "barberia": "barra",
+    "tienda-local": "barra",
+    "generico": "barra"
   },
   "planes": {
     "base": {
@@ -185,5 +185,21 @@
     "Te entregamos vídeo y texto listos para publicar en orgánico: no pedimos el control de tus redes.",
     "La inversión en anuncios la pagas tú con tu tarjeta, directamente a la plataforma.",
     "Cada vídeo dura como máximo 30 s e incluye 1 revisión."
-  ]
+  ],
+  "plantillas": [
+    "mesa",
+    "estudio",
+    "consulta",
+    "taller",
+    "pulso",
+    "barra"
+  ],
+  "familias": {
+    "mesa": "cartel",
+    "estudio": "cartel",
+    "consulta": "cartel",
+    "taller": "consola",
+    "pulso": "consola",
+    "barra": "consola"
+  }
 }

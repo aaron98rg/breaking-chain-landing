@@ -98,5 +98,10 @@
         "payload_label": "Mensaje privado"
       }
     ]
+  },
+  "muestra": {
+    "bg": "#F1F4F5",
+    "ink": "#14222B",
+    "accent": "#1F5F7A"
   }
 }

@@ -62,7 +62,8 @@ def construir(slug, cliente, env):
     nombre = (cliente.get("nombre") or "").strip()
     if not nombre:
         faltan.append("nombre")
-    plantilla = esquema.resolver_plantilla(cliente.get("template"), cliente.get("sector"))
+    elegida = cliente.get("plantilla")
+    plantilla = elegida if elegida in esquema.DISPONIBLES else esquema.resolver_plantilla(cliente.get("template"), cliente.get("sector"))
     resena = (cliente.get("urls") or {}).get("google_maps_review")
     resena = resena.strip() if isinstance(resena, str) and resena.strip().startswith("https://") else ""
 
